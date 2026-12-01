@@ -1,8 +1,8 @@
 ## open-meteo forecast: FAILED HTTP Error 503: Service Unavailable
 ## open-meteo air: 200 CORS=* bytes=336
-    {"latitude": 39.300003, "longitude": -76.6, "generationtime_ms": 0.33104419708251953, "utc_offset_seconds": 0, "timezone": "GMT", "timezone_abbreviation": "GMT", "elevation": 8.0, "current_units": {"time": "iso8601", "interval": "seconds", "us_aqi": "USAQI", "pm2_5": "\u03bcg/m\u00b3"}, "current": {"time": "2026-12-01T12:00", "interval": 3600, "us_aqi": 30, "pm2_5": 10.2}}
+    {"latitude": 39.300003, "longitude": -76.6, "generationtime_ms": 0.26547908782958984, "utc_offset_seconds": 0, "timezone": "GMT", "timezone_abbreviation": "GMT", "elevation": 8.0, "current_units": {"time": "iso8601", "interval": "seconds", "us_aqi": "USAQI", "pm2_5": "\u03bcg/m\u00b3"}, "current": {"time": "2026-12-01T13:00", "interval": 3600, "us_aqi": 31, "pm2_5": 13.9}}
 ## nws alerts: 200 CORS=* bytes=229
-    {"@context": {"@version": "1.1"}, "type": "FeatureCollection", "features": [], "title": "Current watches, warnings, and advisories for 39.29 N, 76.61 W", "updated": "2026-12-01T12:49:30+00:00"}
+    {"@context": {"@version": "1.1"}, "type": "FeatureCollection", "features": [], "title": "Current watches, warnings, and advisories for 39.29 N, 76.61 W", "updated": "2026-12-01T13:03:58+00:00"}
 ## usgs v1 latest: 200 CORS=* bytes=25054
     [{"type": "Feature", "properties": {"time_series_id": "585fa7095c3c4f6fb3e2d0b63c1b60a6", "monitoring_location_id": "USGS-0158935180", "parameter_code": "00060", "statistic_id": "00011", "time": "2005-09-17T04:55:00+00:00", "value": "1.90", "unit_of_measure": "ft^3/s", "approval_status": "Approved", "qualifier": null, "last_modified": "2025-08-25T18:31:00.852704+00:00", "method_category": null}, "id": "07ed5c99-13b3-436f-b793-01ac8ca274f7", "geometry": {"type": "Point", "coordinates": [-76.6516907587649, 39.2782457926922]}}] n= 48
 ## usgs v1 locations: 200 CORS=* bytes=8644
@@ -24,7 +24,8 @@
     {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"osm_type": "R", "osm_id": 8043868, "osm_key": "amenity", "osm_value": "university", "type": "house", "housenumber": "3400", "name": "Johns Hopkins University", "street": "North Charles Street", "locality": "Charles Village", "district": "Northwood", "city": "Baltimore", "state": "MD", "country": "United States", "postcode": "21218", "countrycode": "US", "extent": [-76.6260272, 39.336354, -76.6154704, 39.3209343]}, "ge
 ## nominatim: 200 CORS=* bytes=542
     [{"place_id": 350128508, "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright", "osm_type": "node", "osm_id": 6088465025, "lat": "39.3241834", "lon": "-76.6236466", "category": "highway", "type": "bus_stop", "place_rank": 30, "importance": 7.552986953531727e-05, "addresstype": "highway", "name": "REMINGTON AVE & 31ST ST fs nb", "display_name": "REMINGTON AVE & 31ST ST fs nb, 3400, North Charles Street, Charles Village, Baltimore, Maryland, 21218, United States",
-## overpass: FAILED HTTP Error 502: Bad Gateway
+## overpass: 200 CORS=* bytes=419
+    {"version": 0.6, "generator": "Overpass API 0.7.62.11 87bfad18", "osm3s": {"timestamp_osm_base": "2026-12-01T13:06:04Z", "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."}, "elements": [{"type": "node", "id": 5515824376, "lat": 39.2853833, "lon": -76.6054855, "tags": {"amenity": "drinking_water"}}]}
 ## carto tile: 200 CORS=* bytes=2049
     (non-JSON) b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x01\x00\x00\x00\x01\x00\x04\x03\x00\x00\x00\xae\\\xb5U\x00\x00\x000PLTE\xfa\xfa\xf8\xf9\xf9\xf7\xf6\xf6\xf4\xf1\xf2\xf0\xe7\xe9\xe8\xdc\xdd\xdd\xcf\xd2\xd2\xc3\xc6\xc8\xba\xbe\xbf\xb1\xb5\xb8\xa4\xa9\xac\x9b\xa0\xa4\x8a\x91\x96'
 ## city cooling hub: 200 CORS=* bytes=4518
