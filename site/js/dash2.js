@@ -39,16 +39,16 @@ const DASH2 = (() => {
       ["air", "wind", "Air quality", "Is the air OK, who should take it easy, the 5-day outlook", "Every 10 to 15 minutes"],
       ["harbor", "waves", "Harbor and flooding", "Harbor water level, flood forecast, stream gauges, rain", "Every 6 to 15 minutes"]]],
     ["Health", [
-      ["illness", "hospital", "Respiratory illness", "Flu, COVID-19 and RSV in emergency rooms and wastewater", "Weekly, from CDC"]]],
+      ["illness", "virus", "Respiratory illness", "Flu, COVID-19 and RSV in emergency rooms and wastewater", "Weekly, from CDC"]]],
     ["City", [
       ["cityservices", "building", "City services (311)", "What people report, where, and how fast the city closes requests", "Daily, from Open Baltimore"],
-      ["safety", "alert", "Public safety", "Reported crime and 911 calls, compared with last year", "Daily, from Open Baltimore"]]],
+      ["safety", "shield", "Public safety", "Reported crime and 911 calls, compared with last year", "Daily, from Open Baltimore"]]],
   ];
   const ALLD = LIST.flatMap(g => g[1]);
   const KEYS = ALLD.map(d => d[0]);
   function subnav() {
     U.$$("[data-dash]").forEach(n => n.innerHTML = `<a href="#dashboards" data-s="dashboards">All dashboards</a>` + ALLD.map(([k, , t]) => `<a href="#${k}" data-s="${k}">${t}</a>`).join(""));
-    const strip = U.$("#hDash"); if (strip) strip.innerHTML = ALLD.map(d => pvCard(d)).join("");
+    const strip = U.$("#hDash"); if (strip) strip.innerHTML = ALLD.map(d => pvCard(d)).join(""); CINEMA.loadImgs(strip);
   }
   document.addEventListener("DOMContentLoaded", subnav);
 
@@ -56,12 +56,11 @@ const DASH2 = (() => {
   // HUB
   // =====================================================================================
   // ---------- live preview cards (Today strip and the Live hub share them) ----------
+  const PHOTO = { heat: "hero_day", air: "sunrise", harbor: "harbor", illness: "health", cityservices: "block", safety: "community" };
   const pvCard = ([k, ic, t]) => `<a class="pv" href="#${k}" data-pv="${k}" aria-label="${t}">
-    <img class="pv-art" src="img/dash/${k}.svg" alt="" width="150" height="150" loading="lazy" decoding="async">
-    <div class="pv-h"><span class="livedot"></span><b>${t}</b></div>
-    <div class="pv-num"><span class="skeleton" style="display:inline-block;width:96px;height:38px"></span></div>
-    <div class="pv-sub">&nbsp;</div><div class="pv-chip"></div>
-    <div class="pv-sp"></div></a>`;
+    <div class="pv-ph"><img data-img="${PHOTO[k]}" alt="" loading="lazy"><span class="pv-ic">${I(ic, 20)}</span><b>${t}</b><span class="pv-live"><span class="livedot"></span>Live</span></div>
+    <div class="pv-body"><div class="pv-num"><span class="skeleton" style="display:inline-block;width:96px;height:38px"></span></div>
+    <div class="pv-sub">&nbsp;</div><div class="pv-chip"></div><div class="pv-sp"></div></div></a>`;
   function sparkSvg(vals, { color = "var(--link)", nowAt = null, lines = [] } = {}) {
     const v = vals.map(Number).filter(fin); if (v.length < 2) return "";
     const W = 300, H = 56, lo = Math.min(...v, ...lines), hi = Math.max(...v, ...lines, lo + 1e-9), pad = 4;
@@ -126,11 +125,9 @@ const DASH2 = (() => {
   // HUB
   // =====================================================================================
   function hubShell() {
-    U.$("#dbBody").innerHTML = `<div class="pvgrid hub">${ALLD.map(d => pvCard(d)).join("")}</div>` + `
-      <div class="grid g2" style="margin-top:26px">
-        <div class="card"><h3>For residents</h3><p>Each dashboard opens with a plain answer: is it safe, what's coming, what to do. Numbers and charts follow for anyone who wants more. In an emergency, call <a href="tel:911">911</a>; for city services, call <a href="tel:311">311</a>.</p></div>
-        <div class="card"><h3>For researchers and officials</h3><p>Every chart has a <b>See the numbers</b> table and most tables download as CSV. Each dashboard names its sources, and the <a href="#live">Live feeds</a> page shows whether every source is answering right now. Neighborhood indicators are under <a href="#explore">Explore</a> and <a href="#download">Download</a>.</p></div>
-      </div>`;
+    U.$("#dbBody").innerHTML = `<div class="pvgrid hub">${ALLD.map(d => pvCard(d)).join("")}</div>
+      <div class="facts4">${[["gauge", "Plain answer first", "Then the charts"], ["download", "Download CSV", "From every table"], ["doc", "Sources named", "On every page"], ["check", "Feed status", "<a href=\"#live\">Live feeds</a>"]].map(([ic, t, d]) => `<div class="fact4"><span class="fact4-ic">${I(ic, 22)}</span><b>${t}</b><small>${d}</small></div>`).join("")}</div>`;
+    CINEMA.loadImgs(U.$("#dbBody"));
   }
 
   // =====================================================================================

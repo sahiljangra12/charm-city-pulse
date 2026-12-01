@@ -788,3 +788,52 @@ td.barcell span{font-variant-numeric:tabular-nums;font-size:.86rem;font-weight:6
   #hDash .pv{flex:0 0 82%;min-height:250px}
   .pv-art{width:112px;height:112px}
 }
+
+/* ---------- preview cards v3: real Baltimore photo header + line icon (no cartoon art) ---------- */
+.pv{padding:0;min-height:0;gap:0;border-top-width:0;border-bottom:4px solid var(--tone,var(--line))}
+.pv-art{display:none}
+.pv-ph{position:relative;height:118px;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:#1b2a3a}
+.pv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .6s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.pv-ph img.ok{opacity:1}
+.pv-ph::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,14,22,.08) 10%,rgba(8,14,22,.78))}
+.pv:hover .pv-ph img{transform:scale(1.05)}
+.pv-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pv-ph b{font-size:1.05rem;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.5);flex:1}
+.pv-live{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(8,14,22,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pv-body{display:flex;flex-direction:column;padding:14px 18px 10px;flex:1}
+.pv-num{margin-top:2px;text-shadow:none}
+.pv-chip{margin-top:6px}
+.pv-sp{height:58px;margin:8px -6px 0}
+@media (max-width:700px){.pv-ph{height:100px}}
+
+/* icon facts (hub footer) */
+.facts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.fact4{display:flex;flex-direction:column;gap:2px;padding:16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.fact4-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:8px}
+.fact4 b{font-size:.98rem}.fact4 small{color:var(--ink-2);font-size:.84rem}
+@media (max-width:800px){.facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* "What do you need?" photo tiles */
+.actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.action.photo{position:relative;padding:0;min-height:0;aspect-ratio:4/3;overflow:hidden;isolation:isolate;border:0;color:#fff;background:#1b2a3a;justify-content:flex-end}
+.action.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .6s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.action.photo img.ok{opacity:1}
+.action.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,14,22,0) 30%,rgba(8,14,22,.82))}
+.action.photo:hover img{transform:scale(1.05)}
+.action.photo .act-ic{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}
+.action.photo .act-in{display:flex;flex-direction:column;gap:2px;padding:14px;color:#fff}
+.action.photo .act-in b{font-size:1.06rem;color:#fff}
+.action.photo .act-in small{font-size:.82rem;color:rgba(255,255,255,.85)}
+@media (max-width:520px){.action.photo{aspect-ratio:1/1}.action.photo .act-in{padding:11px}.action.photo .act-in b{font-size:.98rem}}
+/* dashboard info cards: icon bullets instead of plain text lists */
+:is(#v-heat,#v-harbor,#v-illness,#v-cityservices,#v-safety) .card ul:not([class]){list-style:none;margin:0;padding:0;display:grid;gap:10px}
+:is(#v-heat,#v-harbor,#v-illness,#v-cityservices,#v-safety) .card ul:not([class]) li{position:relative;padding-left:32px;font-size:.92rem;line-height:1.45}
+:is(#v-heat,#v-harbor,#v-illness,#v-cityservices,#v-safety) .card ul:not([class]) li::before{content:"";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;background:color-mix(in srgb,var(--accent) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0a526' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+/* photo tiles: undo the global .ok status border on loaded images; keep icons and labels white */
+img[data-img].ok{border:0!important}
+.actions.six{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.actions.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.actions.six .action.photo{border:0!important;padding:0!important;min-height:0;background:#1b2a3a}
+.actions.six .action.photo .act-in small{color:rgba(255,255,255,.86)}
+.actions .action.photo .act-ic,.pv-ic{color:#fff;background:rgba(8,14,22,.42);border-color:rgba(255,255,255,.3)}

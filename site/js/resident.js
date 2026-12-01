@@ -94,17 +94,18 @@ const RES = (() => {
     const s = LIVE.season();
     const place = s === "winter" ? ["flame", "var(--s3)", "Find a warm place", "Warming centers and shelters near you"] : s === "summer" ? ["snow", "var(--link)", "Find a cool place", "Cooling centers near you on hot days"] : ["home", "var(--s3)", "Warm or cool places", "Warming centers open from November 15"];
     const A = [
-      ["#help/sec-places", place[0], place[1], place[2], place[3]],
-      ["#place", "pin", "var(--accent)", "My block", "Trash day, 311 nearby, parking"],
-      ["#money", "wallet", "#2f8f5b", "Money help", "What you qualify for, bills, taxes"],
-      ["#help/sec-food", "basket", "#b8382b", "Food", "Free food and stores that take SNAP"],
-      ["#health", "hospital", "var(--s4)", "Health", "Clinics, pharmacies, free shots"],
-      ["#family", "users", "#1d6fb8", "Family and kids", "Child care, schools, free meals"],
-      ["#seniors", "heart", "#6b4c9a", "Seniors", "Meals at home, rides, repairs"],
-      ["#services", "grid", "var(--ink-2)", "All services", "Jobs, community, rent, 311 and more"],
+      ["#help/sec-places", place[0], "places", place[2], s === "winter" ? "Warming centers" : s === "summer" ? "Cooling centers" : "Near you"],
+      ["#place", "pin", "block", "My block", "Trash day, 311"],
+      ["#money", "wallet", "money", "Money help", "Bills, benefits"],
+      ["#help/sec-food", "basket", "services", "Food", "Free food, SNAP"],
+      ["#health", "hospital", "health", "Health", "Clinics, shots"],
+      ["#family", "users", "family", "Family and kids", "Child care, meals"],
+      ["#seniors", "heart", "seniors", "Seniors", "Rides, meals"],
+      ["#services", "grid", "help", "All services", "Everything else"],
     ];
     const el = U.$("#hActions"); el.classList.add("stagger", "six", "n8"); el.classList.remove("eight");
-    el.innerHTML = A.map(([h, ic, col, t, d, cls]) => `<a class="action ${cls || ""}" href="${h}"${h.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${cls ? `<span class="tile">${I(ic)}</span>` : tile(ic, col)}<b>${t}</b><span>${d}</span></a>`).join("");
+    el.innerHTML = A.map(([h, ic, img, t, d]) => `<a class="action photo" href="${h}"><img data-img="${img}" alt="" loading="lazy"><span class="act-ic">${I(ic, 20)}</span><span class="act-in"><b>${t}</b><small>${d}</small></span></a>`).join("");
+    CINEMA.loadImgs(el);
   }
   document.addEventListener("click", e => { const a = e.target.closest('a[href="#alerts"]'); if (a) { e.preventDefault(); ALERTS.open(); } });
   // first-visit welcome: what this site is and where to start
