@@ -662,3 +662,57 @@ ul.risk li span:not(.rdot){color:var(--ink-2);font-size:.9rem}
 .ok-line{display:flex;gap:8px;align-items:center;color:var(--s0);font-weight:600}
 .wq-pin span{display:block;width:12px;height:12px;border-radius:3px;border:2px solid var(--surface);transform:rotate(45deg)}
 @media (max-width:700px){.dash-hero{grid-template-columns:1fr;gap:12px}}
+
+/* ---------- Air page (js/air.js): the people's version of Baltimore Air ---------- */
+.air-haze{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2s var(--ease,ease);
+  background:radial-gradient(120% 90% at 50% 100%,var(--haze) 0%,color-mix(in srgb,var(--haze) 55%,transparent) 45%,transparent 80%);mix-blend-mode:screen;animation:airdrift 18s ease-in-out infinite alternate}
+@keyframes airdrift{from{transform:translateX(-2%) scale(1.02)}to{transform:translateX(2%) scale(1.06)}}
+.air-answer{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:center;margin-top:6px;overflow:hidden;border-color:color-mix(in srgb,var(--ac) 35%,var(--line))}
+.air-answer::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 90% at 0% 50%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%)}
+.air-gauge{position:relative;display:grid;place-items:center}
+.air-say{position:relative}
+.air-say h2{font-size:clamp(1.9rem,4.2vw,3rem);margin:.15em 0 .2em;color:var(--ink)}
+.air-sub{font-size:1.08rem;color:var(--ink-2);margin:0 0 12px;max-width:640px}
+.air-where{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--ink-2);flex-wrap:wrap}
+.air-where a{margin-left:6px;font-weight:600}
+.air-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.air-say .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.air-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.air-person{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow-1);transition:transform .25s}
+.air-person:hover{transform:translateY(-2px)}
+.air-person b{display:block;line-height:1.25}
+.air-do{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:700;color:var(--pc);font-size:.95rem}
+.air-person small{display:block;color:var(--ink-2);margin-top:4px;line-height:1.4}
+.air-best{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow-1)}
+.air-best b{display:block}.air-best b.air-time{display:inline;font-size:1.25rem;font-family:var(--display)}
+.air-strip{display:flex;align-items:flex-end;gap:3px;height:120px}
+.air-strip i{flex:1;height:var(--h);background:var(--c);border-radius:6px 6px 3px 3px;transform-origin:bottom;animation:airrise .9s var(--spring,cubic-bezier(.2,.8,.2,1)) both;animation-delay:var(--d)}
+@keyframes airrise{from{transform:scaleY(0)}}
+.air-axis{display:grid;grid-template-columns:repeat(24,1fr);font-size:.74rem;color:var(--ink-3);margin-top:6px}
+.air-axis span{white-space:nowrap}
+.air-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.air-day{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-1);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.air-day::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--dc)}
+.air-dname{font-size:.85rem;color:var(--ink-2);font-weight:600}
+.air-dot{width:34px;height:34px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 6px color-mix(in srgb,var(--dc) 18%,transparent)}
+.air-day small{color:var(--ink-2);line-height:1.35}
+.air-pol{display:flex;flex-direction:column;gap:8px}
+.air-pol.main{border-color:color-mix(in srgb,var(--pc) 45%,var(--line));box-shadow:var(--shadow-2),0 0 0 3px color-mix(in srgb,var(--pc) 14%,transparent)}
+.air-polh{display:flex;align-items:center;gap:12px}
+.air-level{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem}
+.air-pol p{margin:0;font-size:.92rem}
+.air-main{position:absolute;top:12px;right:12px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);padding:3px 8px;border-radius:999px}
+.air-mons{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+.air-mons .mapbox{height:100%;min-height:340px;margin:0}
+.air-mk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#111;font:700 11px var(--font);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);position:relative}
+.air-mk::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--c);animation:airping 2.6s cubic-bezier(0,.6,.4,1) infinite}
+@keyframes airping{from{transform:scale(1);opacity:.85}to{transform:scale(2.2);opacity:0}}
+.air-tips .place{grid-template-columns:auto 1fr}
+.air-tips .callrow{grid-template-columns:auto 1fr auto}
+.air-more{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-top:26px}
+.air-more h3{margin:0 0 4px}.air-more p{margin:0}
+@media (max-width:900px){.air-days{grid-template-columns:repeat(2,minmax(0,1fr))}.air-mons{grid-template-columns:1fr}.air-mons .mapbox{min-height:280px}}
+@media (max-width:700px){.air-answer{grid-template-columns:1fr;text-align:left;gap:8px}.air-gauge{max-width:240px;margin:0 auto}.air-more{grid-template-columns:1fr}.air-axis{font-size:.66rem}.air-strip{height:90px}}
+@media (prefers-reduced-motion:reduce){.air-haze,.air-strip i,.air-mk::after{animation:none}}
+.air-num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#111;font:800 1rem var(--font);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 18%,transparent)}
+@media (max-width:560px){.air-people{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.air-person{grid-template-columns:1fr;gap:8px;padding:12px}.air-person .tile{width:34px;height:34px;border-radius:10px}.air-person b{font-size:.95rem}.air-do{font-size:.88rem}}

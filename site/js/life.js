@@ -307,6 +307,7 @@ const LIFE = (() => {
     ["map", "places", "Map", "Everything near you on one map"],
     ["plan", "plan", "Plan my day", "Best hours for walks, kids and chores"],
     ["today", "hero_day", "Today", "Weather, air and alerts right now"],
+    ["air", "hero_night", "Air quality", "Is the air OK? Who should take it easy"],
     ["heat", "sunrise", "Heat and weather", "Live heat index, wind chill and risky hours"],
     ["harbor", "harbor", "Harbor and flooding", "Live tides, flood stages and streams"],
   ];
@@ -323,7 +324,7 @@ const LIFE = (() => {
     ["vacant house buy home lot adopt", "Homes and lots", "#community/sec-chomes"], ["tree garden green", "Trees and gardens", "#community/sec-cgreen"], ["trash recycling pickup day bulk", "Trash and recycling day", "#place/sec-services"],
     ["311 pothole streetlight request report", "311 requests near you", "#place/sec-street"], ["parking permit zone sweeping tow", "Parking and sweeping", "#place/sec-street"], ["snow emergency route tow", "Snow emergency routes", "#map"],
     ["warming center cold shelter bed code blue", "Warm places and shelters", "#help/sec-places"], ["cooling center heat code red", "Cool places", "#help/sec-places"], ["bus train transit stop", "Buses and trains near you", "#place/sec-transit"],
-    ["weather air quality pollen", "Weather and air today", "#today"], ["flood risk basement", "Flood risk at your address", "#place"],
+    ["weather pollen", "Weather today", "#today"], ["air quality pollution smog smoke ozone asthma breathe", "Air quality", "#air"], ["flood risk basement", "Flood risk at your address", "#place"],
     ["harbor tide flood flooding stream river gauge surge storm high water", "Harbor and flooding dashboard", "#harbor"], ["heat index wind chill cold hot temperature humidity code red blue forecast", "Heat and weather dashboard", "#heat"],
   ];
   function servicesShow() {

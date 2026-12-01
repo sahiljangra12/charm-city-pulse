@@ -68,7 +68,7 @@
   <div class="section-h prio-h"><div><h2>Right now in Baltimore</h2><p class="sub" id="hPrioSub">Checking the forecast, air and warnings</p></div><span class="livetag"><span class="livedot"></span>Live</span></div>
   <div class="prios" id="hPrio"><div class="prio skeleton" style="height:118px"></div><div class="prio skeleton" style="height:96px"></div></div>
   <div id="hMyArea"></div>
-  <div class="dash-links"><a class="dash-link" href="#heat"><span class="tile" data-icon="thermo"></span><span><b>Heat and weather dashboard</b><small>Heat index, wind chill, risky hours, downtown vs. BWI</small></span><span class="livetag"><span class="livedot"></span>Live</span></a><a class="dash-link" href="#harbor"><span class="tile" data-icon="waves"></span><span><b>Harbor and flooding dashboard</b><small>Tides, flood forecast, stream gauges, rain</small></span><span class="livetag"><span class="livedot"></span>Live</span></a></div>
+  <div class="dash-links"><a class="dash-link" href="#heat"><span class="tile" data-icon="thermo"></span><span><b>Heat and weather dashboard</b><small>Heat index, wind chill, risky hours, downtown vs. BWI</small></span><span class="livetag"><span class="livedot"></span>Live</span></a><a class="dash-link" href="#air"><span class="tile" data-icon="wind"></span><span><b>Air quality</b><small>Who should take it easy, best time to go out, 5-day outlook</small></span><span class="livetag"><span class="livedot"></span>Live</span></a><a class="dash-link" href="#harbor"><span class="tile" data-icon="waves"></span><span><b>Harbor and flooding dashboard</b><small>Tides, flood forecast, stream gauges, rain</small></span><span class="livetag"><span class="livedot"></span>Live</span></a></div>
 
   <div class="section-h" id="forecastAnchor"><h2>Weather: next 12 hours</h2></div>
   <div class="hours" id="hHours"></div>
@@ -182,7 +182,12 @@
   <div id="servicesBody"></div>
 </section>
 
-<!-- ======================= LIVE DASHBOARDS (js/dash.js) ======================= -->
+<!-- ======================= LIVE DASHBOARDS (js/dash.js, js/air.js) ======================= -->
+<section class="view" id="v-air">
+  <div class="pagehead"><h1>Air quality</h1><p>Is the air OK to breathe today? Plain answers for you and your family, from Baltimore's official air monitors and the air forecast.</p></div>
+  <div id="airBody"><div class="card skeleton" style="height:260px"></div></div>
+</section>
+
 <section class="view" id="v-harbor">
   <div class="pagehead"><h1>Harbor and flooding</h1><p>Live water level at the harbor, the flood forecast, every city stream gauge and the rain, in one place.</p></div>
   <div id="hbBody"></div>
@@ -412,6 +417,7 @@ try { if ((localStorage.getItem("ccp.lang") || ((navigator.language || "").toLow
 <script src="js/ease.js?v=__BUILD__"></script>
 <script src="js/life.js?v=__BUILD__"></script>
 <script src="js/dash.js?v=__BUILD__"></script>
+<script src="js/air.js?v=__BUILD__"></script>
 <script src="js/app.js?v=__BUILD__"></script>
 <script defer src="https://sahiljangra12.github.io/ask/ask.js" data-site="Charm City Pulse"></script>
 </body>

@@ -16,7 +16,7 @@ const DETAILS = (() => {
       <p class="muted" style="font-size:.92rem">${ac.tip || ""}</p>
       ${near ? `<p style="font-size:.86rem;margin:0 0 8px">Monitor: ${Object.entries(near.readings).map(([p, r]) => `${U.esc(p)} <b class="tnum">${Math.round(r.aqi)}</b>`).join(", ")}</p>` : ""}
       ${AQ ? `<div style="font-size:.84rem">${[["PM2.5", AQ.current.us_aqi_pm2_5], ["Ozone", AQ.current.us_aqi_ozone], ["NO₂", AQ.current.us_aqi_nitrogen_dioxide]].map(([n, v]) => v == null ? "" : `<div style="display:flex;align-items:center;gap:10px;margin:4px 0"><span style="width:48px;color:var(--ink-2)">${n}</span><div class="meter" style="flex:1;margin:0"><i style="background:${LIVE.aqiCat(v).c}" data-w="${Math.min(100, v / 2)}"></i></div><span class="tnum" style="width:28px;text-align:right">${Math.round(v)}</span></div>`).join("")}</div>` : ""}
-      <p class="note">${near ? `Gauge: EPA monitor at ${U.esc(near.name)}, ${U.dist(near.km)} away${near.time ? ", " + U.timeAgo(near.time) : ""}. ` : "Gauge: forecast model (no EPA monitor reporting nearby). "}Bars: forecast model by pollutant.</p>`;
+      <p class="note">${near ? `Gauge: EPA monitor at ${U.esc(near.name)}, ${U.dist(near.km)} away${near.time ? ", " + U.timeAgo(near.time) : ""}. ` : "Gauge: forecast model (no EPA monitor reporting nearby). "}Bars: forecast model by pollutant.</p><p style="margin:6px 0 0"><a href="#air">Who should take it easy, the best time to go out and the 5-day air outlook →</a></p>`;
     const g = FX.gauge({ min: 0, max: 300, segs: AQI_SEGS, label: "US AQI" }); el.querySelector(".gwrap").appendChild(g);
     setTimeout(() => { g.set(now.aqi); U.$$(".meter i", el).forEach(i => i.style.width = i.dataset.w + "%"); }, 80);
   }
