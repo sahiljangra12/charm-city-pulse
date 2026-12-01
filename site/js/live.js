@@ -14,6 +14,11 @@ const LIVE = (() => {
     { id: "geo", name: "Address search and autocomplete", by: "Esri World Geocoder, with Photon and Nominatim (OpenStreetMap) as fallbacks", url: "https://developers.arcgis.com/rest/geocode/", every: 0 },
     { id: "osm", name: "Fountains, transit, bike lanes, EV chargers, gardens, recycling, markets", by: "OpenStreetMap contributors via the Overpass API", url: "https://wiki.openstreetmap.org/wiki/Overpass_API", every: 0 },
     { id: "city", name: "Code Blue and Code Red declarations", by: "Baltimore City Health Department (checked hourly)", url: "https://www.baltimorecity.gov/health/news-media", every: 10 },
+    { id: "tide", name: "Harbor water level, tide table and high and low tides (Fort McHenry)", by: "NOAA CO-OPS Tides and Currents, station 8574680", url: "https://tidesandcurrents.noaa.gov/stationhome.html?id=8574680", every: 6 },
+    { id: "nwps", name: "Flood stages and flood forecasts for the harbor and city streams", by: "NOAA National Water Prediction Service", url: "https://water.noaa.gov/", every: 15 },
+    { id: "streams", name: "Three days of stream levels at gauges with flood stages", by: "USGS Water Data APIs (continuous values)", url: "https://api.waterdata.usgs.gov/", every: 15 },
+    { id: "obs", name: "Observed temperature at the Inner Harbor and BWI Airport", by: "National Weather Service stations KDMH and KBWI", url: "https://www.weather.gov/documentation/services-web-api", every: 10 },
+    { id: "wx10", name: "Hourly temperature, humidity, wind and rain, past 3 days and next 7", by: "Open-Meteo (NOAA GFS/HRRR and other models)", url: "https://open-meteo.com/en/docs", every: 15 },
     { id: "meta", name: "Neighborhood data releases (Census ACS, CDC PLACES, city layers)", by: "Charm City Pulse daily build (GitHub Actions)", url: "https://github.com/sahiljangra12/charm-city-pulse/actions", every: 15 },
   ];
   const status = {};
@@ -103,6 +108,69 @@ const LIVE = (() => {
     return Object.values(sites).filter(s => s.coords).sort((a, b) => a.name.localeCompare(b.name));
   }
   feed("water", () => waterFetch("v1").catch(() => waterFetch("v0")));
+
+  // ---------- Harbor and flood dashboard (js/dash.js): NOAA tides, NWS flood stages, USGS 3-day stream series ----------
+  const COOPS = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?application=CharmCityPulse&station=8574680&datum=MLLW&units=english&time_zone=gmt&format=json";
+  const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, "");
+  const coopsT = t => Date.parse(t.replace(" ", "T") + ":00Z");
+  feed("tide", async () => {
+    const [obs, pred, hilo] = await Promise.all([
+      U.getJSON(COOPS + "&product=water_level&date=recent", {}, 20000),
+      U.getJSON(COOPS + `&product=predictions&interval=6&begin_date=${ymd(new Date(Date.now() - 3 * 864e5))}&range=168`, {}, 20000),
+      U.getJSON(COOPS + `&product=predictions&interval=hilo&begin_date=${ymd(new Date(Date.now() - 864e5))}&range=120`, {}, 20000)]);
+    if (obs.error) throw new Error(obs.error.message);
+    return {
+      obs: (obs.data || []).filter(d => d.v !== "" && d.v != null).map(d => [coopsT(d.t), +d.v]),
+      pred: (pred.predictions || []).map(d => [coopsT(d.t), +d.v]),
+      hilo: (hilo.predictions || []).map(d => ({ t: coopsT(d.t), v: +d.v, type: d.type })),
+    };
+  });
+  const NWPS = "https://api.water.noaa.gov/nwps/v1/gauges";
+  // NWS gauges in and next to the city that have official flood stages, with their USGS site numbers
+  const FLOOD_GAUGES = { BLTM2: "", SRTM2: "01589440", WBGM2: "01589352", IDLM2: "01585200", DRFM2: "01589330", VNVM2: "01589300", ERDM2: "01589035", EBHM2: "01589100", WDNM2: "01589315", DEDM2: "01589312" };
+  let nwpsDetail = null;   // flood stages, impacts and record crests change rarely: fetched once per visit
+  feed("nwps", async () => {
+    const list = await U.getJSON(`${NWPS}?bbox.xmin=-76.76&bbox.ymin=39.19&bbox.xmax=-76.50&bbox.ymax=39.41&srid=EPSG_4326`, {}, 20000);
+    if (!nwpsDetail) {
+      const ds = await Promise.all(Object.keys(FLOOD_GAUGES).map(l => U.getJSON(`${NWPS}/${l}`, {}, 20000).catch(() => null)));
+      nwpsDetail = {}; ds.forEach(d => { if (d && d.lid) nwpsDetail[d.lid] = d; });
+    }
+    const fc = await U.getJSON(`${NWPS}/BLTM2/stageflow/forecast`, {}, 20000).catch(() => null);
+    const ok = v => v != null && v > -900;
+    const gauges = (list.gauges || []).map(g => {
+      const d = nwpsDetail[g.lid], o = g.status?.observed || {}, f = g.status?.forecast || {}, cats = {};
+      Object.entries(d?.flood?.categories || {}).forEach(([k, v]) => { if (ok(v?.stage)) cats[k] = v.stage; });
+      return { lid: g.lid, name: g.name, lat: g.latitude, lon: g.longitude, usgs: FLOOD_GAUGES[g.lid] || "",
+        stage: ok(o.primary) ? o.primary : null, time: o.validTime && !o.validTime.startsWith("0001") ? Date.parse(o.validTime) : null,
+        cat: o.floodCategory || "not_defined", fstage: ok(f.primary) ? f.primary : null, fcat: f.floodCategory || "",
+        cats, impacts: d?.flood?.impacts || [], crests: d?.flood?.crests?.historic || [] };
+    });
+    return { gauges, harborFc: (fc?.data || []).filter(p => ok(p.primary)).map(p => [Date.parse(p.validTime), p.primary]), harborFcIssued: fc?.issuedTime || null };
+  });
+  feed("streams", async () => {
+    const out = {};
+    await Promise.all(Object.entries(FLOOD_GAUGES).filter(([, id]) => id).map(async ([lid, id]) => {
+      try {
+        const j = await U.getJSON(`https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&monitoring_location_id=USGS-${id}&parameter_code=00065&time=P3D&limit=1000&properties=time,value&skipGeometry=true`, {}, 25000);
+        out[lid] = (j.features || []).map(f => [Date.parse(f.properties.time), +f.properties.value]).filter(p => Number.isFinite(p[1])).sort((a, b) => a[0] - b[0]);
+      } catch (e) { /* one slow site shouldn't hide the rest */ }
+    }));
+    if (!Object.keys(out).length) throw new Error("No stream series answered");
+    return out;
+  });
+  // ---------- Heat and weather dashboard: observed station weather + a 10-day hourly window ----------
+  const obsAt = id => U.getJSON(`https://api.weather.gov/stations/${id}/observations?start=${new Date(Date.now() - 36 * 36e5).toISOString().slice(0, 19)}Z&limit=500`, { headers: { Accept: "application/geo+json" } }, 20000)
+    .then(j => (j.features || []).map(f => f.properties).map(p => ({ t: Date.parse(p.timestamp), c: p.temperature?.value, rh: p.relativeHumidity?.value, kmh: p.windSpeed?.value, text: p.textDescription || "" }))
+      .filter(o => o.c != null && Number.isFinite(o.t)).sort((a, b) => a.t - b.t));
+  feed("obs", async () => {
+    const [dmh, bwi] = await Promise.all([obsAt("KDMH").catch(() => []), obsAt("KBWI").catch(() => [])]);
+    if (!dmh.length && !bwi.length) throw new Error("No station observations");
+    return { dmh, bwi };
+  });
+  feed("wx10", () => U.getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${CENTER[0]}&longitude=${CENTER[1]}` +
+    `&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,precipitation_probability,uv_index` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max` +
+    `&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=${encodeURIComponent(TZ)}&timeformat=unixtime&past_days=3&forecast_days=7`, {}, 20000));
 
   // ---------- data-release watcher (site/data/meta.json) ----------
   feed("meta", () => U.getJSON("data/meta.json?t=" + Date.now(), { cache: "no-store" }));
@@ -240,5 +308,5 @@ const LIVE = (() => {
   const WMO = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Freezing fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunderstorms", 96: "Thunderstorms with hail", 99: "Thunderstorms with hail" };
   const sky = c => c === 0 || c === 1 ? "clear" : c <= 3 ? "cloudy" : c <= 48 ? "fog" : c <= 67 || (c >= 80 && c <= 82) ? "rain" : c <= 77 || c === 85 || c === 86 ? "snow" : "storm";
 
-  return { cityAlert, snowEmergency, CENTER, BBOX, SOURCES, status, feeds, PCODES, OSM, osm, NFHL, floodLayer: () => floodLayer, floodAt, suggest, geocode, aqiCat, feelsCat, uvCat, season, WMO, sky };
+  return { TZ, cityAlert, snowEmergency, CENTER, BBOX, SOURCES, status, feeds, PCODES, OSM, osm, NFHL, floodLayer: () => floodLayer, floodAt, suggest, geocode, aqiCat, feelsCat, uvCat, season, WMO, sky };
 })();

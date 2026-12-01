@@ -307,6 +307,8 @@ const LIFE = (() => {
     ["map", "places", "Map", "Everything near you on one map"],
     ["plan", "plan", "Plan my day", "Best hours for walks, kids and chores"],
     ["today", "hero_day", "Today", "Weather, air and alerts right now"],
+    ["heat", "sunrise", "Heat and weather", "Live heat index, wind chill and risky hours"],
+    ["harbor", "harbor", "Harbor and flooding", "Live tides, flood stages and streams"],
   ];
   const FIND = [
     ["SNAP food stamps EBT groceries", "Food: SNAP", "#money/sec-check"], ["food pantry free food hungry meal", "Free food near you", "#help/sec-food"], ["BGE gas electric bill heat shut off energy OHEP", "Gas and electric bill help", "#money/sec-bills"],
@@ -322,6 +324,7 @@ const LIFE = (() => {
     ["311 pothole streetlight request report", "311 requests near you", "#place/sec-street"], ["parking permit zone sweeping tow", "Parking and sweeping", "#place/sec-street"], ["snow emergency route tow", "Snow emergency routes", "#map"],
     ["warming center cold shelter bed code blue", "Warm places and shelters", "#help/sec-places"], ["cooling center heat code red", "Cool places", "#help/sec-places"], ["bus train transit stop", "Buses and trains near you", "#place/sec-transit"],
     ["weather air quality pollen", "Weather and air today", "#today"], ["flood risk basement", "Flood risk at your address", "#place"],
+    ["harbor tide flood flooding stream river gauge surge storm high water", "Harbor and flooding dashboard", "#harbor"], ["heat index wind chill cold hot temperature humidity code red blue forecast", "Heat and weather dashboard", "#heat"],
   ];
   function servicesShow() {
     const el = U.$("#servicesBody"); if (el.dataset.built) return; el.dataset.built = 1;

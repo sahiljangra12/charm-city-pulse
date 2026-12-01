@@ -15,6 +15,10 @@ An independent project. The waving city flag is the public-domain flag of Baltim
 - **Map:** layers for scores, cooling and warming centers, FEMA flood zones, live gauges and air monitors, city parks, pools and recreation centers, and OpenStreetMap amenities. Click anywhere for that spot's flood zone and scores.
 - **Find help:** a seasonal list of centers, hotlines and programs.
 
+**Live dashboards**
+- **Heat and weather** (`#heat`): the reading at the NWS Inner Harbor station with the official heat index or wind chill, Code Red and Code Blue status, heat and cold alerts, 3 days back and 7 days ahead hour by hour with the NWS danger thresholds, the risky hours in the next 3 days, a 7-day table, downtown versus BWI Airport over the last 36 hours (the urban heat island, live), and the 10 neighborhoods with the hottest summer ground.
+- **Harbor and flooding** (`#harbor`): the Fort McHenry water level every 6 minutes against the tide table (surge) and the NWS forecast, with the official action, minor, moderate and major flood stages and what each level floods along the waterfront; high and low tides; every NWS stream gauge in and next to the city with flood stages, how close each is to flooding and a 3-day trend; a map; past and forecast rain; record crests; flood-related NWS alerts.
+
 **Code Blue and Code Red:** every hour, `pipeline/city_alerts.py` reads the Baltimore City Health Department's announcements. While an alert is in effect, Today leads with it and Help shows a status bar with the shelter hotline. When the forecast reaches Code Blue levels before the city has declared one, the site says it is expected rather than in effect.
 
 **Your rights:** the Help page explains, by season, the city's minimum heat rule for rented homes (Oct 1 – Apr 30), Maryland's winter and heat-wave limits on gas and electric shut-offs, medical delays, and how to apply for energy assistance, each linked to its source.
@@ -46,6 +50,9 @@ An independent project. The waving city flag is the public-domain flag of Baltim
 | NWS alerts | every 3 min | api.weather.gov |
 | Air quality | every 10–15 min | EPA AirNow monitors and the CAMS model |
 | Stream gauges | every 15 min | USGS Water Data API v1 |
+| Harbor water level, tide table, high and low tides | every 6 min | NOAA CO-OPS, station 8574680 (Fort McHenry) |
+| Flood stages, impacts, harbor flood forecast | every 15 min | NOAA National Water Prediction Service |
+| Observed weather downtown and at BWI | every 10 min | NWS stations KDMH and KBWI |
 | Flood zone | on request | FEMA NFHL |
 | ACS 5-year, CDC PLACES, city cooling centers, parks, pools and rec centers | daily | `pipeline/refresh.py` in GitHub Actions |
 | Heat, land cover, heat vulnerability index | per study release | Baltimore Heat Atlas |
@@ -72,6 +79,7 @@ For the Census Bureau API, add a free key (https://api.census.gov/data/key_signu
 
 ## Layout
 - `site/`: the static app (no build step)
+- `site/js/dash.js`: the Heat and weather and the Harbor and flooding dashboards (feeds in `site/js/live.js`)
 - `pipeline/refresh.py`: the daily data build (standard library only)
 - `pipeline/probe.py`: checks every browser-side API and its CORS header
 - `pipeline/base/`: frozen research inputs from the Heat Atlas and Tree Cooling study

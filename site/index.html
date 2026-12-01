@@ -68,6 +68,7 @@
   <div class="section-h prio-h"><div><h2>Right now in Baltimore</h2><p class="sub" id="hPrioSub">Checking the forecast, air and warnings</p></div><span class="livetag"><span class="livedot"></span>Live</span></div>
   <div class="prios" id="hPrio"><div class="prio skeleton" style="height:118px"></div><div class="prio skeleton" style="height:96px"></div></div>
   <div id="hMyArea"></div>
+  <div class="dash-links"><a class="dash-link" href="#heat"><span class="tile" data-icon="thermo"></span><span><b>Heat and weather dashboard</b><small>Heat index, wind chill, risky hours, downtown vs. BWI</small></span><span class="livetag"><span class="livedot"></span>Live</span></a><a class="dash-link" href="#harbor"><span class="tile" data-icon="waves"></span><span><b>Harbor and flooding dashboard</b><small>Tides, flood forecast, stream gauges, rain</small></span><span class="livetag"><span class="livedot"></span>Live</span></a></div>
 
   <div class="section-h" id="forecastAnchor"><h2>Weather: next 12 hours</h2></div>
   <div class="hours" id="hHours"></div>
@@ -179,6 +180,17 @@
 <section class="view" id="v-services">
   <div class="pagehead"><h1>All services</h1><p>Everything Charm City Pulse can help with, in one place. Type what you need or tap a door.</p></div>
   <div id="servicesBody"></div>
+</section>
+
+<!-- ======================= LIVE DASHBOARDS (js/dash.js) ======================= -->
+<section class="view" id="v-harbor">
+  <div class="pagehead"><h1>Harbor and flooding</h1><p>Live water level at the harbor, the flood forecast, every city stream gauge and the rain, in one place.</p></div>
+  <div id="hbBody"></div>
+</section>
+
+<section class="view" id="v-heat">
+  <div class="pagehead"><h1>Heat and weather</h1><p>Live heat index and wind chill, risky hours ahead, downtown versus the airport, and the neighborhoods that heat up most.</p></div>
+  <div id="hxBody"></div>
 </section>
 
 <!-- ======================= HOW IT WORKS ======================= -->
@@ -399,6 +411,7 @@ try { if ((localStorage.getItem("ccp.lang") || ((navigator.language || "").toLow
 <script src="js/banner.js?v=__BUILD__"></script>
 <script src="js/ease.js?v=__BUILD__"></script>
 <script src="js/life.js?v=__BUILD__"></script>
+<script src="js/dash.js?v=__BUILD__"></script>
 <script src="js/app.js?v=__BUILD__"></script>
 <script defer src="https://sahiljangra12.github.io/ask/ask.js" data-site="Charm City Pulse"></script>
 </body>
