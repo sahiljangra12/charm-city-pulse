@@ -13,7 +13,7 @@ const DASH = (() => {
   const fin = v => v != null && Number.isFinite(v);
   // water levels in feet (US) or metres (metric), rain in inches or millimetres
   const lv = (v, d = 1) => !fin(v) ? "—" : isC() ? (v * .3048).toFixed(2) + " m" : v.toFixed(d) + " ft";
-  const lvd = (v, d = 1) => !fin(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + lv(Math.abs(v), d);
+  const lvd = (v, d = 1) => { if (!fin(v)) return "—"; const z = Math.abs(v) < .5 * 10 ** -d; return (z ? "" : v > 0 ? "+" : "−") + lv(z ? 0 : Math.abs(v), d); };
   const lvU = v => isC() ? v * .3048 : v;
   const rain = v => !fin(v) ? "—" : isC() ? Math.round(v * 25.4) + " mm" : v.toFixed(2) + " in";
   const tU = f => isC() ? U.fToC(f) : f;
@@ -205,13 +205,13 @@ const DASH = (() => {
     // ---- streams ----
     const S = F("streams").value || {};
     if (nw) {
-      const fl = nw.gauges.filter(x => x.lid !== "BLTM2" && x.cats.minor != null).map(x => ({ ...x, pct: fin(x.stage) ? x.stage / x.cats.minor : null }))
+      const fl = nw.gauges.filter(x => x.lid !== "BLTM2" && x.cats.minor != null).map(x => { const u = S[x.lid] && S[x.lid][S[x.lid].length - 1]; const y = u && (!x.time || u[0] > x.time) ? { ...x, stage: u[1], time: u[0] } : x; return { ...y, pct: fin(y.stage) ? y.stage / y.cats.minor : null }; })
         .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
       U.$("#hbStreams").innerHTML = `<thead><tr><th>Gauge</th><th>Now</th><th>Minor flood stage</th><th>How close to flooding</th><th>Last 3 days</th><th>Status</th><th>Updated</th></tr></thead><tbody>${fl.map(x => {
         const c = FCAT[catOf(x.stage, x.cats)] || null, s = S[x.lid], tr = trend(s);
         const pct = fin(x.pct) ? Math.max(0, Math.min(1, x.pct)) : 0;
-        return `<tr><td><b>${esc(gName(x.name))}</b></td><td class="num">${lv(x.stage, 2)}${tr ? ` <span class="trend ${tr.k}" title="${tr.t}">${tr.a}</span>` : ""}</td><td class="num">${lv(x.cats.minor)}</td>
-          <td><div class="closebar" role="img" aria-label="${fin(x.pct) ? Math.round(x.pct * 100) + "% of flood stage" : "No reading"}"><i style="width:${(pct * 100).toFixed(1)}%;background:${c ? c.c : "var(--ink-3)"}"></i></div><small>${fin(x.pct) ? Math.round(x.pct * 100) + "% of flood stage" : "No current reading"}</small></td>
+        return `<tr><td><b>${esc(gName(x.name))}</b></td><td class="num">${lv(x.stage, 2)}${tr ? ` <span class="dtrend ${tr.k}" title="${tr.t}">${tr.a}</span>` : ""}</td><td class="num">${lv(x.cats.minor)}</td>
+          <td><div class="closebar" role="img" aria-label="${fin(x.pct) ? Math.round(x.pct * 100) + "% of flood stage" : "No reading"}"><i style="width:${(pct * 100).toFixed(1)}%;background:${c ? c.c : "var(--ink-3)"}"></i></div><small>${!fin(x.stage) ? "No current reading" : x.stage < x.cats.minor ? lv(x.cats.minor - x.stage) + " below flood stage" : lv(x.stage - x.cats.minor) + " over flood stage"}</small></td>
           <td>${spark(s, x.cats.minor)}</td><td>${c ? pill(c.t, c.c) : `<span class="chip">${x.cat === "out_of_service" ? "Out of service" : "No reading"}</span>`}</td><td class="muted">${ago(x.time)}</td></tr>`; }).join("")}</tbody>`;
       const other = nw.gauges.filter(x => x.lid !== "BLTM2" && x.cats.minor == null && fin(x.stage) && x.time && now - x.time < D1);
       const off = nw.gauges.filter(x => x.cats.minor == null && !(fin(x.stage) && x.time && now - x.time < D1)).length;
@@ -298,7 +298,7 @@ const DASH = (() => {
     const H = wx ? hours(wx) : [], next = H.filter(h => h.t > now);
     const hNow = H.filter(h => h.t <= now).pop() || next[0];
     const dmh = stationNow(ob?.dmh), bwi = stationNow(ob?.bwi);
-    const fresh = dmh && now - dmh.t < 3 * 36e5 ? dmh : null;
+    const fresh = dmh && now - dmh.t < 90 * 6e4 ? dmh : null;
     const cur = fresh || (hNow ? { ...hNow, model: true } : null);
     const red = LIVE.cityAlert("red"), blue = LIVE.cityAlert("blue");
     const n24 = next.filter(h => h.t <= now + D1);
@@ -324,12 +324,12 @@ const DASH = (() => {
 
     // ---- KPIs ----
     const today = wx ? wx.daily.time.findIndex((t, i) => t * 1000 <= now && (wx.daily.time[i + 1] ?? Infinity) * 1000 > now) : -1;
-    const gap = dmh && bwi && Math.abs(dmh.t - bwi.t) < 2 * 36e5 ? dmh.T - bwi.T : null;
+    const gap = dmh && bwi && Math.abs(dmh.t - bwi.t) < 75 * 6e4 ? dmh.T - bwi.T : null;
     const deg = d => !fin(d) ? "—" : (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(isC() ? d * 5 / 9 : d).toFixed(1) + "°";
     U.$("#hxKpis").innerHTML =
       kpi(dmh ? U.tF(dmh.T) : "—", "Inner Harbor now", dmh ? `Feels like ${U.tF(dmh.fl)} · ${ago(dmh.t)}` : "Station not reporting") +
       kpi(bwi ? U.tF(bwi.T) : "—", "BWI Airport now", bwi ? `Feels like ${U.tF(bwi.fl)} · ${ago(bwi.t)}` : "Station not reporting") +
-      kpi(deg(gap), "Downtown vs. airport", fin(gap) ? (gap > .5 ? "Downtown is warmer: the urban heat island" : gap < -.5 ? "Downtown is cooler right now" : "About the same") : "Needs both stations") +
+      kpi(deg(gap), "Downtown vs. airport", fin(gap) ? (gap > .5 ? "Downtown is warmer: the urban heat island" : gap < -.5 ? "Downtown is cooler right now" : "About the same") : "Waiting for readings from the same hour") +
       kpi(today >= 0 ? `${U.tF(wx.daily.temperature_2m_max[today])} / ${U.tF(wx.daily.temperature_2m_min[today])}` : "—", "Today's high / low", "Forecast") +
       kpi(ext24 ? U.tF(ext24.fl) : "—", hot ? "Highest heat index, next 24 h" : "Lowest wind chill, next 24 h", ext24 ? when(ext24.t) + " · " + ext24.cat.t : "Waiting for the forecast") +
       kpi(today >= 0 && fin(wx.daily.uv_index_max[today]) ? Math.round(wx.daily.uv_index_max[today]) : "—", "UV index peak today", today >= 0 ? LIVE.uvCat(wx.daily.uv_index_max[today]).t : "");
@@ -341,8 +341,9 @@ const DASH = (() => {
       const st = (ob?.dmh || []).filter(o => o.t >= min).map(o => [o.t, tU(U.cToF(o.c))]);
       if (st.length) ds.push(line("Inner Harbor station", st, U.cssVar("--ink"), { showLine: false, pointRadius: 2.5, pointHoverRadius: 5 }));
       const lines = [], fl = H.map(h => h.fl), add = (y, v, t) => lines.push({ y: tU(y), color: U.cssVar(v), text: t });
-      if (Math.max(...fl) >= 85) { add(90, "--s2", `Heat index ${U.tF(90)}: extreme caution`); add(103, "--s4", `Heat index ${U.tF(103)}: danger`); }
-      if (Math.min(...fl) <= 40) { add(32, "--cold", `Wind chill ${U.tF(32)}: freezing`); add(13, "--s5", `Wind chill ${U.tF(13)}: Code Blue level`); }
+      const fmax = Math.max(...fl), fmin = Math.min(...fl);
+      if (fmax >= 85) add(90, "--s2", `Heat index ${U.tF(90)}: extreme caution`); if (fmax >= 96) add(103, "--s4", `Heat index ${U.tF(103)}: danger`);
+      if (fmin <= 40) add(32, "--cold", `Wind chill ${U.tF(32)}: freezing`); if (fmin <= 24) add(13, "--s5", `Wind chill ${U.tF(13)}: Code Blue level`);
       const vals = ds.flatMap(d => d.data.map(p => p.y)), lo = Math.min(...vals, ...lines.map(l => l.y + 4)), hi = Math.max(...vals, ...lines.map(l => l.y - 4));
       chart("hxChart", "line", ds, { min, max, lines, yTitle: isC() ? "°C" : "°F", fmt: v => Math.round(v) + "°", yMin: Math.floor((lo - 3) / 5) * 5, yMax: Math.ceil((hi + 3) / 5) * 5 });
       U.$("#hxTable").innerHTML = `<thead><tr><th>Time</th><th>Temperature</th><th>Feels like</th><th>Humidity</th><th>Wind</th><th>Rain chance</th></tr></thead><tbody>${H.filter(h => h.t > now - D1 && hourOf(h.t) % 3 === 0).map(h => `<tr><td>${when(h.t)}</td><td>${U.tF(h.T)}</td><td>${U.tF(h.fl)}</td><td>${fin(h.RH) ? Math.round(h.RH) + "%" : "—"}</td><td>${fin(h.V) ? (isC() ? Math.round(h.V * 1.609) + " km/h" : Math.round(h.V) + " mph") : "—"}</td><td>${h.t > now && fin(h.pp) ? h.pp + "%" : ""}</td></tr>`).join("")}</tbody>`;
@@ -385,8 +386,8 @@ const DASH = (() => {
       const top = A.csa.filter(c => fin(c.lst_popw_c)).sort((a, b) => b.lst_popw_c - a.lst_popw_c).slice(0, 10);
       U.$("#hxHot").innerHTML = `<thead><tr><th>#</th><th>Neighborhood</th><th>Summer ground temperature</th><th>Tree cover</th><th>Nearest cooling center</th><th>Residents</th></tr></thead><tbody>${top.map((c, i) => `<tr><td class="num">${i + 1}</td><td><a href="#nb/${encodeURIComponent(c.name)}">${esc(c.name)}</a></td><td class="num">${U.tC(c.lst_popw_c)}</td><td class="num">${fin(c.pct_tree) ? Math.round(c.pct_tree) + "%" : "—"}</td><td class="num">${fin(c.dist_cool_km) ? U.dist(c.dist_cool_km) : "—"}</td><td class="num">${fin(c.pop2020) ? Math.round(c.pop2020).toLocaleString() : "—"}</td></tr>`).join("")}</tbody>`;
       const cen = A.centers || {}, win = LIVE.season() === "winter";
-      const nC = (win ? cen.winter : cen.cooling)?.length || 0;
-      U.$("#hxCenters").textContent = nC ? `${nC} ${win ? "warming centers and shelters" : "cooling centers"} are listed for this season. Libraries, senior centers and rec centers open their doors on Code ${win ? "Blue" : "Red"} days; call 311 to confirm hours.` : "Call 311 to find an open cooling or warming center.";
+      const nC = (win ? cen.winter?.sites : cen.cooling)?.length || 0;
+      U.$("#hxCenters").textContent = !nC ? "Call 311 to find an open cooling or warming center." : win ? `${nC} warming centers and shelters are in the city's plan for this winter. They open when the city activates winter shelter; call 311 or the shelter hotline, 443-984-9540, to check.` : `${nC} cooling centers are listed for this summer: libraries, senior centers and rec centers. Extra hours apply on Code Red days; call 311 to confirm.`;
     }
     const coldTips = ["Dress in layers and cover your head, hands and face.", "Never heat your home with a stove, oven or grill. Carbon monoxide kills.", "No heat at home? From October 1 to April 30 rented homes must stay at least 70°F in main rooms. Tell your landlord in writing and call 311.", "Check on older neighbors and bring pets inside."];
     const heatTips = ["Drink water before you feel thirsty; skip alcohol and sugary drinks.", "Do outdoor work and exercise before 10 am or after 6 pm.", "Never leave children or pets in a parked car, even for a minute.", "Check on older neighbors twice a day on Code Red days."];
