@@ -48,7 +48,7 @@ const DASH2 = (() => {
   const KEYS = ALLD.map(d => d[0]);
   function subnav() {
     U.$$("[data-dash]").forEach(n => n.innerHTML = `<a href="#dashboards" data-s="dashboards">All dashboards</a>` + ALLD.map(([k, , t]) => `<a href="#${k}" data-s="${k}">${t}</a>`).join(""));
-    const strip = U.$("#hDash"); if (strip) strip.innerHTML = ALLD.map(d => pvCard(d, false)).join("");
+    const strip = U.$("#hDash"); if (strip) strip.innerHTML = ALLD.map(d => pvCard(d)).join("");
   }
   document.addEventListener("DOMContentLoaded", subnav);
 
@@ -56,9 +56,12 @@ const DASH2 = (() => {
   // HUB
   // =====================================================================================
   // ---------- live preview cards (Today strip and the Live hub share them) ----------
-  const pvCard = ([k, ic, t, d, every], desc) => `<a class="pv" href="#${k}" data-pv="${k}"><div class="pv-h"><span class="tile">${I(ic)}</span><b>${t}</b><span class="livedot"></span></div>
-    ${desc ? `<p class="pv-d">${d}</p>` : ""}<div class="pv-num"><span class="skeleton" style="display:inline-block;width:90px;height:30px"></span></div><div class="pv-sub">&nbsp;</div>
-    <div class="pv-sp"></div><div class="pv-f"><span class="pv-lab"></span><span>${every}</span></div></a>`;
+  const pvCard = ([k, ic, t]) => `<a class="pv" href="#${k}" data-pv="${k}" aria-label="${t}">
+    <img class="pv-art" src="img/dash/${k}.svg" alt="" width="150" height="150" loading="lazy" decoding="async">
+    <div class="pv-h"><span class="livedot"></span><b>${t}</b></div>
+    <div class="pv-num"><span class="skeleton" style="display:inline-block;width:96px;height:38px"></span></div>
+    <div class="pv-sub">&nbsp;</div><div class="pv-chip"></div>
+    <div class="pv-sp"></div></a>`;
   function sparkSvg(vals, { color = "var(--link)", nowAt = null, lines = [] } = {}) {
     const v = vals.map(Number).filter(fin); if (v.length < 2) return "";
     const W = 300, H = 56, lo = Math.min(...v, ...lines), hi = Math.max(...v, ...lines, lo + 1e-9), pad = 4;
@@ -77,35 +80,35 @@ const DASH2 = (() => {
     const P = {}, now = Date.now(), W = F("weather").value, A = F("air").value, Td = F("tide").value, R = F("resp").value, S = F("sr311lite").value, Sf = F("safetylite").value;
     if (W?.current) {
       const c = W.current, fc = LIVE.feelsCat(c.temperature_2m, c.relative_humidity_2m, c.wind_speed_10m), i0 = Math.max(0, W.hourly.time.findIndex(t => t >= hourKey(now)));
-      P.heat = { num: U.tF(c.temperature_2m), sub: `Feels like ${U.tF(fc?.index)} · ${String(fc?.t || "").replace(/\. .*$/, "").replace(/ \(.*\)$/, "")}`, tone: fc?.c,
-        sp: sparkSvg(W.hourly.temperature_2m.slice(i0, i0 + 25), { color: "var(--accent)", nowAt: 0 }), lab: "Next 24 hours" };
+      P.heat = { num: U.tF(c.temperature_2m), sub: `Feels like ${U.tF(fc?.index)}`, chip: String(fc?.t || "").replace(/\. .*$/, "").replace(/ \(.*\)$/, ""), tone: fc?.c,
+        sp: sparkSvg(W.hourly.temperature_2m.slice(i0, i0 + 25), { color: "var(--accent)", nowAt: 0 }) };
     }
     if (A?.current) {
       const a = A.current.us_aqi, c = LIVE.aqiCat(a), h = A.hourly || {}, i0 = Math.max(0, (h.time || []).findIndex(t => t >= hourKey(now)));
-      P.air = { num: num(a), sub: `Air quality index · ${c.t}`, tone: c.c, sp: sparkSvg((h.us_aqi || []).slice(i0, i0 + 25), { color: c.c, nowAt: 0 }), lab: "Next 24 hours" };
+      P.air = { num: num(a), sub: "Air quality index", chip: c.t, tone: c.c, sp: sparkSvg((h.us_aqi || []).slice(i0, i0 + 25), { color: c.c, nowAt: 0 }) };
     }
     if (Td?.obs?.length) {
       const l = Td.obs[Td.obs.length - 1], past = Td.obs.filter(p => p[0] >= now - D1 && p[0] % (30 * 6e4) < 6e4 * 6).map(p => p[1]);
       const fut = (Td.pred || []).filter(p => p[0] > l[0] && p[0] <= now + D1 && p[0] % (30 * 6e4) < 6e4 * 6).map(p => p[1]);
-      P.harbor = { num: DASH.h.lv(l[1]), sub: l[1] >= 3.4 ? "Harbor level · minor flooding" : l[1] >= 2.5 ? "Harbor level · near flood stage" : "Harbor level · no flooding", tone: l[1] >= 3.4 ? "var(--s3)" : l[1] >= 2.5 ? "var(--s2)" : "var(--s0)",
-        sp: sparkSvg([...past, ...fut], { nowAt: past.length - 1 }), lab: "Last 24 h and the tide ahead" };
+      P.harbor = { num: DASH.h.lv(l[1]), sub: "Harbor water level", chip: l[1] >= 3.4 ? "Minor flooding" : l[1] >= 2.5 ? "Near flood stage" : "No flooding", tone: l[1] >= 3.4 ? "var(--s3)" : l[1] >= 2.5 ? "var(--s2)" : "var(--s0)",
+        sp: sparkSvg([...past, ...fut], { nowAt: past.length - 1 }) };
     }
     if (R?.city?.length) {
       const c = R.city, r = c[c.length - 1], lv = r.ed_flu_level || "";
-      P.illness = { num: (+r.percent_visits_influenza).toFixed(1) + "%", sub: `of ER visits were for flu · ${lv.toLowerCase()}${r.ed_trends_influenza ? ", " + r.ed_trends_influenza.toLowerCase() : ""}`, tone: LCOL[lv],
-        sp: sparkSvg(c.slice(-16).map(x => +x.percent_visits_influenza), { color: "var(--accent)" }), lab: "Flu, last 16 weeks" };
+      P.illness = { num: (+r.percent_visits_influenza).toFixed(1) + "%", sub: "ER visits for flu", chip: `${lv}${/increas/i.test(r.ed_trends_influenza || "") ? ", rising" : /decreas/i.test(r.ed_trends_influenza || "") ? ", falling" : ""}`, tone: LCOL[lv],
+        sp: sparkSvg(c.slice(-16).map(x => +x.percent_visits_influenza), { color: "var(--accent)" }) };
     }
     if (S?.daily?.length) {
       const dd = S.daily.map(grp).filter(r => fin(r.t)).sort((a, b) => a.t - b.t), lt = S.latest ? new Date(S.latest) : null;
       const lastDay = lt ? Date.UTC(lt.getUTCFullYear(), lt.getUTCMonth(), lt.getUTCDate()) : Infinity, full = dd.filter(r => r.t < lastDay);
       const s1 = full.slice(-7).reduce((a, r) => a + r.n, 0), s0 = full.slice(-14, -7).reduce((a, r) => a + r.n, 0), c = chg(s1, s0);
-      P.cityservices = { num: num(s1), sub: `311 requests in 7 days · ${chgTxt(c)} vs. week before`, tone: "var(--link)", sp: sparkSvg(full.map(r => r.n)), lab: "Requests per day, 30 days" };
+      P.cityservices = { num: num(s1), sub: "311 requests, last 7 days", chip: `${chgTxt(c)} vs. week before`, tone: "var(--link)", sp: sparkSvg(full.map(r => r.n)) };
     }
     if (Sf?.daily) {
       const L = Sf.latest, dayL = Date.UTC(new Date(L).getUTCFullYear(), new Date(L).getUTCMonth(), new Date(L).getUTCDate()), wk = Array(12).fill(0);
       Sf.daily.map(grp).forEach(r => { const i = Math.floor((dayL - r.t) / (7 * D1)); if (i >= 0 && i < 12) wk[11 - i] += r.n; });
       const c = chg(Sf.hom, Sf.homLY);
-      P.safety = { num: num(Sf.hom), sub: `homicides this year · ${chgTxt(c)} vs. last year`, tone: fin(c) ? (c <= -.05 ? "var(--s0)" : c >= .05 ? "var(--s4)" : "var(--s2)") : "var(--line)", sp: sparkSvg(wk), lab: "Reported crimes per week, 12 weeks" };
+      P.safety = { num: num(Sf.hom), sub: "Homicides this year", chip: `${chgTxt(c)} vs. last year`, tone: fin(c) ? (c <= -.05 ? "var(--s0)" : c >= .05 ? "var(--s4)" : "var(--s2)") : "var(--line)", sp: sparkSvg(wk) };
     }
     return P;
   }
@@ -114,7 +117,8 @@ const DASH2 = (() => {
     U.$$("[data-pv]").forEach(el => { const p = P[el.dataset.pv]; if (!p) return;
       el.style.setProperty("--tone", p.tone || "var(--line)");
       el.querySelector(".pv-num").textContent = p.num; el.querySelector(".pv-sub").textContent = p.sub;
-      el.querySelector(".pv-sp").innerHTML = p.sp; el.querySelector(".pv-lab").textContent = p.lab; });
+      el.querySelector(".pv-chip").innerHTML = p.chip ? `<span><i style="background:${p.tone || "var(--ink-3)"}"></i>${esc(p.chip)}</span>` : "";
+      el.querySelector(".pv-sp").innerHTML = p.sp; });
   }
   const PVFEEDS = ["weather", "air", "tide", "resp", "sr311lite", "safetylite"];
 
@@ -122,7 +126,7 @@ const DASH2 = (() => {
   // HUB
   // =====================================================================================
   function hubShell() {
-    U.$("#dbBody").innerHTML = LIST.map(([g, items]) => `${sec(g, "")}<div class="pvgrid hub">${items.map(d => pvCard(d, true)).join("")}</div>`).join("") + `
+    U.$("#dbBody").innerHTML = `<div class="pvgrid hub">${ALLD.map(d => pvCard(d)).join("")}</div>` + `
       <div class="grid g2" style="margin-top:26px">
         <div class="card"><h3>For residents</h3><p>Each dashboard opens with a plain answer: is it safe, what's coming, what to do. Numbers and charts follow for anyone who wants more. In an emergency, call <a href="tel:911">911</a>; for city services, call <a href="tel:311">311</a>.</p></div>
         <div class="card"><h3>For researchers and officials</h3><p>Every chart has a <b>See the numbers</b> table and most tables download as CSV. Each dashboard names its sources, and the <a href="#live">Live feeds</a> page shows whether every source is answering right now. Neighborhood indicators are under <a href="#explore">Explore</a> and <a href="#download">Download</a>.</p></div>
