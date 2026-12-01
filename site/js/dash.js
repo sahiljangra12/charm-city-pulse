@@ -72,9 +72,14 @@ const DASH = (() => {
   const line = (label, data, color, extra = {}) => ({ label, data: data.map(([x, y]) => ({ x, y })), borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: .25, ...extra });
 
   // ---------- live wiring: subscribe while the page is showing, stop when it isn't ----------
+  // phones show tables as list rows: each cell carries its column name
+  const labelTables = root => root && root.querySelectorAll("table.dash-table").forEach(t => {
+    const h = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { if (h[i]) td.dataset.label = h[i]; }));
+  });
   function wire(view, ids, draw) {
     let subs = [];
-    const go = () => { if (APP.view === view) { try { draw(); } catch (e) { console.error(e); } } };
+    const go = () => { if (APP.view === view) { try { draw(); labelTables(U.$("#v-" + view)); } catch (e) { console.error(e); } } };
     const start = () => { if (!subs.length) subs = ids.map(id => F(id).on(U.debounce(go, 120))); go(); };
     addEventListener("hashchange", () => { if ((location.hash.slice(1) || "today").split("/")[0] !== view) { subs.forEach(u => u()); subs = []; } });
     document.addEventListener("themechange", go);
