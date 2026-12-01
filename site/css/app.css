@@ -746,3 +746,4 @@ td.barcell span{font-variant-numeric:tabular-nums;font-size:.86rem;font-weight:6
 [data-dash]{margin-bottom:14px}
 [data-dl2]{display:inline-flex;align-items:center;gap:6px}
 .section-h:has([data-dl2]),.section-h:has(.livetag){flex-wrap:wrap}
+.menu .menu-group a{transition-delay:calc(var(--i)*16ms)}

@@ -111,11 +111,15 @@ const DASH2 = (() => {
     const lv = p => last["ed_" + p + "_level"], tr = p => last["ed_trends_" + (p === "flu" ? "influenza" : p)];
     const pctv = (r, k) => r ? +r["percent_visits_" + k] : null;
     const worst = PATH.reduce((m, p) => lvIdx(lv(p[1])) > lvIdx(lv(m[1])) ? p : m, PATH[0]);
-    const rising = PATH.filter(p => /increas/i.test(tr(p[1]) || "")).map(p => p[2]);
+    const low = n => n === "Flu" ? "flu" : n;
+    const rising = PATH.filter(p => /increas/i.test(tr(p[1]) || "")).map(p => low(p[2]));
     const head = lvIdx(lv(worst[1])) <= 1 ? "Respiratory illness is low in Baltimore" : `${worst[2]} is ${lv(worst[1]).toLowerCase()} in Baltimore`;
     const why = (rising.length ? `Emergency visits for ${rising.join(", ").replace(/, ([^,]*)$/, " and $1")} ${rising.length > 1 ? "are" : "is"} rising. ` : "No virus is rising right now. ") + `In the week ending ${utcDate(Date.parse(last.week_end + "Z"))}, ${pct(pctv(last, "influenza") / 100, 1)} of emergency visits in Baltimore City were for flu, ${pct(pctv(last, "covid") / 100, 1)} for COVID-19 and ${pct(pctv(last, "rsv") / 100, 1)} for RSV.`;
-    U.$("#ilStatus").innerHTML = `<div class="card dash-hero" style="--tone:${LCOL[lv(worst[1])] || "var(--line)"}"><div class="dash-big"><b>${pct(pctv(last, worst[0]) / 100, 1)}</b><span>of ER visits were for ${worst[2]}</span></div>
-      <div class="dash-msg"><div class="label"><span class="livedot"></span>CDC, week ending ${esc(utcDay(Date.parse(last.week_end + "Z")))}</div><h2>${esc(head)}</h2><p>${esc(why)}</p>
+    const wwLast = R.ww.length ? R.ww.reduce((m, r) => r.week_end > m ? r.week_end : m, "") : "";
+    const wwHot = [["SARS-CoV-2", "COVID-19"], ["Influenza A virus", "flu"], ["RSV", "RSV"]].map(([p, n]) => { const rows = R.ww.filter(r => r.week_end === wwLast && r.pathogen_target === p); const hi = rows.filter(r => /High/.test(r.site_wval_category || "")).length; return { n, hi, all: rows.length }; }).filter(x => x.all && x.hi / x.all >= .5);
+    const wwNote = wwHot.length ? ` In Maryland wastewater, though, ${wwHot.map(x => `${x.n} is high or very high at ${x.hi} of ${x.all} plants`).join(" and ")}; wastewater often rises before people get sick.` : "";
+    U.$("#ilStatus").innerHTML = `<div class="card dash-hero" style="--tone:${LCOL[lv(worst[1])] || "var(--line)"}"><div class="dash-big"><b>${pct(pctv(last, worst[0]) / 100, 1)}</b><span>of ER visits were for ${low(worst[2])}</span></div>
+      <div class="dash-msg"><div class="label"><span class="livedot"></span>CDC, week ending ${esc(utcDay(Date.parse(last.week_end + "Z")))}</div><h2>${esc(head)}</h2><p>${esc(why + wwNote)}</p>
       <p class="dash-pills">${PATH.map(p => pill(`${p[2]}: ${lv(p[1]) || "No data"}${tr(p[1]) ? ", " + tr(p[1]).toLowerCase() : ""}`, LCOL[lv(p[1])] || "var(--ink-3)")).join("")}</p></div></div>`;
     U.$("#ilKpis").innerHTML = PATH.map(p => kpi(pct(pctv(last, p[0]) / 100, 2), `${p[2]}: share of ER visits`, `Maryland ${pct(pctv(st, p[0]) / 100, 2)} · ${esc(lv(p[1]) || "")}, ${esc((tr(p[1]) || "").toLowerCase())}`)).join("") +
       kpi(esc(utcDay(Date.parse(last.week_end + "Z")).replace(/^\w+, /, "")), "Latest week", "CDC updates weekly");
@@ -301,7 +305,7 @@ const DASH2 = (() => {
       { min: weeks[0][0] - 3.5 * D1, max: weeks[weeks.length - 1][0] + 3.5 * D1, now: false, xticks: monthTicks, tickFmt: monFmt, titleFmt: x => "Week ending " + utcDay(x + 3 * D1), fmt: v => num(v) + " crimes" });
     // types
     const names = [...new Set([...Object.keys(cur), ...Object.keys(ytd)])].filter(Boolean).sort((a, b) => (ytd[b] || 0) - (ytd[a] || 0));
-    const nice = s => s.toLowerCase().replace(/\b(\w)/g, m => m.toUpperCase()).replace(/\bAgg\b/, "Aggravated").replace(/\bOr\b/g, "or").replace(/\bOf\b/g, "of");
+    const nice = s => s.toLowerCase().replace(/\b(\w)/g, m => m.toUpperCase()).replace(/\bAgg\.\s*/, "Aggravated ").replace(/\bOr\b/g, "or").replace(/\bOf\b/g, "of");
     const arrow = c => !fin(c) ? "" : `<span class="dtrend ${c > .05 ? "up" : c < -.05 ? "down" : "flat"}">${chgTxt(c)}</span>`;
     const tmax = Math.max(...names.map(n => ytd[n] || 0), 1);
     table("sfTypes", ["Crime", "Last 28 days", "28 days before", "Change", "This year", "Same point last year", "Change"], names.map(n => `<tr><td><b>${esc(nice(n))}</b></td><td class="num">${num(cur[n] || 0)}</td><td class="num">${num(prev[n] || 0)}</td><td class="num">${arrow(chg(cur[n] || 0, prev[n] || 0))}</td>${barCell(ytd[n] || 0, tmax, num(ytd[n] || 0))}<td class="num">${num(ly[n] || 0)}</td><td class="num">${arrow(chg(ytd[n] || 0, ly[n] || 0))}</td></tr>`));
