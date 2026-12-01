@@ -193,17 +193,30 @@ const LIVE = (() => {
   // ---------- City services (311) and Public safety dashboards: Open Baltimore ArcGIS statistics queries ----------
   const OB = "https://services1.arcgis.com/UWYHeuuJISiGmgXx/ArcGIS/rest/services";
   async function obq(svc, p) {
-    const j = await U.getJSON(`${OB}/${svc}/FeatureServer/0/query?` + new URLSearchParams({ f: "json", ...p }), {}, 30000);
+    const j = await U.getJSON(`${OB}/${svc}/FeatureServer/0/query?` + new URLSearchParams({ f: "json", ...p }), {}, 90000);
     if (j.error) throw new Error(j.error.message || (j.error.details || []).join(" ") || "Open Baltimore query failed");
     return (j.features || []).map(f => f.attributes);
   }
   const stats = (group, ...s) => ({ ...(group ? { groupByFieldsForStatistics: group } : {}), outStatistics: JSON.stringify(s.map(([t, f, n]) => ({ statisticType: t, onStatisticField: f, outStatisticFieldName: n }))) });
   const tsq = ms => `TIMESTAMP '${new Date(ms).toISOString().slice(0, 19).replace("T", " ")}'`;
+  // Open Baltimore can be slow (15+ s a query on busy mornings). Show the hourly snapshot (pipeline/live_snapshots.py)
+  // if the live answer takes more than a few seconds, then swap in the live numbers when they arrive.
+  function snapFirst(id, liveFn, wait = 3500) {
+    return async () => {
+      const live = liveFn();
+      const quick = await Promise.race([live.then(v => ({ v })), new Promise(r => setTimeout(r, wait, null))]).catch(() => null);
+      if (quick) return quick.v;
+      const snap = await U.getJSON(`data/live/${id}.json?h=${Math.floor(Date.now() / 36e5)}`, {}, 10000).catch(() => null);
+      if (!snap) return live;
+      live.then(v => { const f = feeds[id]; f.value = v; f.at = new Date(); f.err = null; f.subs.forEach(fn => { try { fn(v, f); } catch (e) { console.error(e); } }); }).catch(() => {});
+      return { ...snap, _snapshot: true };
+    };
+  }
   const SR = "311_Customer_Service_Requests_current";
   // ECC "information requests" are questions answered on the phone, not problems to fix; duplicates are repeats of one problem
   const SR_REAL = "SRType NOT LIKE 'ECC-%' AND SRStatus NOT LIKE '%Duplicate%'";
   const SR_OPEN = "SRStatus IN ('New','Open','Pending','Hold')";
-  feed("sr311", async () => {
+  feed("sr311", snapFirst("sr311", async () => {
     const d = n => `${SR_REAL} AND CreatedDate >= CURRENT_TIMESTAMP - ${n}`, closed = n => `${d(n)} AND CloseDate IS NOT NULL`;
     const C = ["count", "RowID", "n"], AVG = ["avg", "CloseDate - CreatedDate", "days"];
     const [daily, types, typesClosed, agency, agencyClosed, council, councilClosed, councilOpen, openTypes, method, nbhd, latest] = await Promise.all([
@@ -221,12 +234,12 @@ const LIVE = (() => {
       obq(SR, { where: SR_REAL, ...stats("", ["max", "CreatedDate", "last"]) }),
     ]);
     return { daily, types, typesClosed, agency, agencyClosed, council, councilClosed, councilOpen, openTypes, method, nbhd, latest: latest[0]?.last || null };
-  });
+  }));
   // points for one request type, for the 311 map (on demand, not a timed feed)
   const sr311Points = (type, days = 30) => obq(SR, { where: `${SR_REAL} AND CreatedDate >= CURRENT_TIMESTAMP - ${days} AND SRType = '${String(type).replace(/'/g, "''")}'`,
     outFields: "SRType,SRStatus,CreatedDate,CloseDate,Neighborhood,Latitude,Longitude,Agency", resultRecordCount: 2000, orderByFields: "CreatedDate DESC" });
   const CFS = "CallsForService_CurrentYear", NIBRS = "NIBRS_GroupA_Crime_Data";
-  feed("safety", async () => {
+  feed("safety", snapFirst("safety", async () => {
     const C = ["count", "ESRI_OID", "n"], K = ["count", "RowID", "n"];
     const [cLatest, nLatest] = await Promise.all([obq(CFS, stats("", ["max", "callDateTime", "last"])), obq(NIBRS, stats("", ["max", "CrimeDateTime", "last"]))]);
     const cL = cLatest[0]?.last || Date.now(), L = nLatest[0]?.last || Date.now(), Y = 365 * 864e5, W = 28 * 864e5;
@@ -248,16 +261,16 @@ const LIVE = (() => {
       obq(NIBRS, { where: win(L - W, L), ...stats("New_District", K) }),
     ]);
     return { callsLatest: cL, crimeLatest: L, callsDaily, callsPri, callsTop, callsDist, crimeDaily, cur, prev, ytd, ytdLY, shootYTD: shootYTD[0]?.n ?? null, shootLY: shootLY[0]?.n ?? null, dist };
-  });
+  }));
 
   // light versions for the dashboard previews on Today and the Live hub (2 to 4 small queries each)
-  feed("sr311lite", async () => {
+  feed("sr311lite", snapFirst("sr311lite", async () => {
     const [daily, latest] = await Promise.all([
       obq(SR, { where: `${SR_REAL} AND CreatedDate >= CURRENT_TIMESTAMP - 30`, ...stats("CAST(CreatedDate AS DATE)", ["count", "RowID", "n"]) }),
       obq(SR, { where: SR_REAL, ...stats("", ["max", "CreatedDate", "last"]) })]);
     return { daily, latest: latest[0]?.last || null };
-  });
-  feed("safetylite", async () => {
+  }));
+  feed("safetylite", snapFirst("safetylite", async () => {
     const K = ["count", "RowID", "n"], L = (await obq(NIBRS, stats("", ["max", "CrimeDateTime", "last"])))[0]?.last || Date.now(), Y = 365 * 864e5;
     const yr = new Date(L).getUTCFullYear(), jan = y => Date.UTC(y, 0, 1, 5), win = (a, b) => `CrimeDateTime >= ${tsq(a)} AND CrimeDateTime < ${tsq(b + 1000)}`;
     const [daily, hom, homLY] = await Promise.all([
@@ -265,7 +278,7 @@ const LIVE = (() => {
       obq(NIBRS, { where: `Description = 'HOMICIDE' AND ${win(jan(yr), L)}`, ...stats("", K) }),
       obq(NIBRS, { where: `Description = 'HOMICIDE' AND ${win(jan(yr - 1), L - Y)}`, ...stats("", K) })]);
     return { latest: L, daily, hom: hom[0]?.n ?? null, homLY: homLY[0]?.n ?? null };
-  });
+  }));
 
   // ---------- data-release watcher (site/data/meta.json) ----------
   feed("meta", () => U.getJSON("data/meta.json?t=" + Date.now(), { cache: "no-store" }));

@@ -247,7 +247,7 @@ const DASH2 = (() => {
     const phone = (M.Phone || 0) / mAll, app = ((M.API || 0) + (M.Web || 0) + (M.Email || 0)) / mAll;
     const c = chg(s1, s0);
     U.$("#csStatus").innerHTML = `<div class="card dash-hero" style="--tone:var(--link)"><div class="dash-big"><b>${num(s1)}</b><span>problems reported in 7 days</span></div>
-      <div class="dash-msg"><div class="label"><span class="livedot"></span>Open Baltimore · newest request ${ago(v.latest)}</div><h2>${fin(c) ? (Math.abs(c) < .05 ? "About the same as the week before" : c > 0 ? `${chgTxt(c)} more than the week before` : `${chgTxt(c).replace("−", "")} fewer than the week before`) : "311 this week"}</h2>
+      <div class="dash-msg"><div class="label"><span class="livedot"></span>Open Baltimore · newest request ${ago(v.latest)}${v._snapshot ? " · hourly snapshot, live numbers loading" : ""}</div><h2>${fin(c) ? (Math.abs(c) < .05 ? "About the same as the week before" : c > 0 ? `${chgTxt(c)} more than the week before` : `${chgTxt(c).replace("−", "")} fewer than the week before`) : "311 this week"}</h2>
       <p>In the 7 full days to ${esc(utcDate(w1[w1.length - 1]?.t || lastDay))}, residents and city crews logged ${num(s1)} requests. Of last month's ${num(all30)} requests, ${pct(closed30 / all30)} are closed, taking ${esc(days(avgClose))} on average.</p></div></div>`;
     U.$("#csKpis").innerHTML = kpi(num(s1), "Requests, last 7 days", `${chgTxt(c)} vs. the 7 days before`) + kpi(num(open30), "Still open", "From the last 30 days") +
       kpi(esc(days(avgClose)), "Average time to close", "Requests closed, last 30 days") + kpi(pct(closed30 / all30), "Closed so far", "Of the last 30 days' requests") +
@@ -344,7 +344,7 @@ const DASH2 = (() => {
     const through = localDate(v.crimeLatest);
     const tone = fin(hc) ? (hc <= -.05 ? "var(--s0)" : hc >= .05 ? "var(--s4)" : "var(--s2)") : "var(--line)";
     U.$("#sfStatus").innerHTML = `<div class="card dash-hero" style="--tone:${tone}"><div class="dash-big"><b>${num(hom)}</b><span>homicides this year</span></div>
-      <div class="dash-msg"><div class="label"><span class="livedot"></span>Baltimore Police data through ${esc(through)}</div>
+      <div class="dash-msg"><div class="label"><span class="livedot"></span>Baltimore Police data through ${esc(through)}${v._snapshot ? " · hourly snapshot, live numbers loading" : ""}</div>
       <h2>${fin(hc) ? (Math.abs(hc) < .05 ? "About the same as last year" : hc < 0 ? `${num(homLY - hom)} fewer than at this point last year` : `${num(hom - homLY)} more than at this point last year`) : "Homicides this year"}</h2>
       <p>Through ${esc(through)}, police recorded ${num(hom)} homicides (${num(homLY)} by the same date last year) and ${num(v.shootYTD)} shootings (${num(v.shootLY)} last year).</p>
       <p class="dash-pills">${fin(hc) ? pill(`Homicides ${chgTxt(hc)} vs. last year`, hc <= 0 ? "var(--s0)" : "var(--s4)") : ""}${fin(sc) ? pill(`Shootings ${chgTxt(sc)} vs. last year`, sc <= 0 ? "var(--s0)" : "var(--s4)") : ""}</p></div></div>`;
