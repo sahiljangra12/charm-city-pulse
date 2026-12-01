@@ -63,7 +63,8 @@ html{-webkit-tap-highlight-color:transparent}
   .dash-hero{padding:18px!important}
 
   /* dashboard tables become grouped list rows */
-  table.dash-table{border-collapse:separate;border-spacing:0;width:100%}
+  table.dash-table{display:block;border-collapse:separate;border-spacing:0;width:100%!important;min-width:0!important;max-width:100%}
+  table.dash-table td,table.dash-table th{width:auto!important;min-width:0!important;max-width:none!important;white-space:normal!important}
   table.dash-table thead{display:none}
   table.dash-table tbody{display:block}
   table.dash-table tr{display:block;padding:12px 14px;border-bottom:.5px solid var(--line)}
@@ -72,7 +73,7 @@ html{-webkit-tap-highlight-color:transparent}
   table.dash-table td::before{content:attr(data-label);color:var(--ink-2);font-weight:500;text-align:left;flex:none;max-width:55%}
   table.dash-table td:first-child{justify-content:flex-start;text-align:left;font-size:1rem;padding-bottom:6px!important}
   table.dash-table td:first-child::before{display:none}
-  table.dash-table td.barcell{min-width:0}
+  table.dash-table td.barcell{min-width:0!important}
   table.dash-table td.barcell .hbar{flex:1;max-width:45%;order:2;margin:0}
   table.dash-table td.barcell span{order:3;min-width:64px;text-align:right}
   table.dash-table td .closebar{width:90px}
@@ -80,6 +81,7 @@ html{-webkit-tap-highlight-color:transparent}
 
   /* buttons: iOS-sized touch targets */
   .btn,.xbtn{min-height:44px;border-radius:12px}
+  .btn,.xbtn,.btn span,.xbtn span{text-transform:none!important;letter-spacing:0!important;font-family:var(--ios-font)!important;font-weight:600!important}
   .btn.small{min-height:36px;border-radius:10px}
   .controls select{height:40px;border-radius:10px}
 }
