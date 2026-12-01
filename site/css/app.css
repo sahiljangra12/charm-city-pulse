@@ -747,3 +747,24 @@ td.barcell span{font-variant-numeric:tabular-nums;font-size:.86rem;font-weight:6
 [data-dl2]{display:inline-flex;align-items:center;gap:6px}
 .section-h:has([data-dl2]),.section-h:has(.livetag){flex-wrap:wrap}
 .menu .menu-group a{transition-delay:calc(var(--i)*16ms)}
+
+/* ---------- live dashboard preview cards (Today strip and Live hub) ---------- */
+.pvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:0 0 8px}
+.pv{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 16px 12px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tone,var(--line));border-radius:var(--r-lg);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pv:hover{transform:translateY(-2px);box-shadow:var(--shadow-1)}
+.pv-h{display:flex;align-items:center;gap:10px}
+.pv-h .tile{width:30px;height:30px;flex:none}
+.pv-h b{font-size:.98rem;flex:1;min-width:0}
+.pv-d{margin:2px 0 4px;color:var(--ink-2);font-size:.88rem}
+.pv-num{font:700 2rem/1.05 var(--display);letter-spacing:-.01em;margin-top:6px;font-variant-numeric:tabular-nums}
+.pv-sub{color:var(--ink-2);font-size:.88rem;font-weight:600;min-height:1.25em}
+.pv-sp{height:56px;margin:8px -4px 2px}
+.pv-sp svg{display:block;width:100%;height:100%}
+.pv-f{display:flex;justify-content:space-between;gap:8px;color:var(--ink-3);font-size:.74rem;font-weight:600}
+.pvgrid:not(.hub) .pv-f span:last-child{display:none}
+.section-h.dash-h{margin-top:22px}
+@media (max-width:700px){
+  #hDash{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:2px 0 10px;scrollbar-width:none}
+  #hDash::-webkit-scrollbar{display:none}
+  #hDash .pv{flex:0 0 76%;scroll-snap-align:start}
+}

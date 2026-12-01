@@ -48,30 +48,85 @@ const DASH2 = (() => {
   const KEYS = ALLD.map(d => d[0]);
   function subnav() {
     U.$$("[data-dash]").forEach(n => n.innerHTML = `<a href="#dashboards" data-s="dashboards">All dashboards</a>` + ALLD.map(([k, , t]) => `<a href="#${k}" data-s="${k}">${t}</a>`).join(""));
-    const strip = U.$("#hDash"); if (strip) strip.innerHTML = ALLD.map(([k, ic, t, d]) => `<a class="dash-link" href="#${k}"><span class="tile">${I(ic)}</span><span><b>${t}</b><small>${d}</small></span></a>`).join("");
+    const strip = U.$("#hDash"); if (strip) strip.innerHTML = ALLD.map(d => pvCard(d, false)).join("");
   }
   document.addEventListener("DOMContentLoaded", subnav);
 
   // =====================================================================================
   // HUB
   // =====================================================================================
+  // ---------- live preview cards (Today strip and the Live hub share them) ----------
+  const pvCard = ([k, ic, t, d, every], desc) => `<a class="pv" href="#${k}" data-pv="${k}"><div class="pv-h"><span class="tile">${I(ic)}</span><b>${t}</b><span class="livedot"></span></div>
+    ${desc ? `<p class="pv-d">${d}</p>` : ""}<div class="pv-num"><span class="skeleton" style="display:inline-block;width:90px;height:30px"></span></div><div class="pv-sub">&nbsp;</div>
+    <div class="pv-sp"></div><div class="pv-f"><span class="pv-lab"></span><span>${every}</span></div></a>`;
+  function sparkSvg(vals, { color = "var(--link)", nowAt = null, lines = [] } = {}) {
+    const v = vals.map(Number).filter(fin); if (v.length < 2) return "";
+    const W = 300, H = 56, lo = Math.min(...v, ...lines), hi = Math.max(...v, ...lines, lo + 1e-9), pad = 4;
+    const X = i => (i / (vals.length - 1) * W).toFixed(1), Y = y => (H - pad - (y - lo) / (hi - lo) * (H - 2 * pad)).toFixed(1);
+    const pts = vals.map((y, i) => fin(+y) ? `${X(i)},${Y(+y)}` : null).filter(Boolean);
+    const lastI = vals.map(Number).map(fin).lastIndexOf(true), dot = nowAt != null ? nowAt : lastI;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      ${lines.map(y => `<line x1="0" x2="${W}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--s3)" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`).join("")}
+      <polygon points="0,${H} ${pts.join(" ")} ${W},${H}" fill="${color}" opacity=".13"/>
+      <polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      ${nowAt != null ? `<line x1="${X(nowAt)}" x2="${X(nowAt)}" y1="0" y2="${H}" stroke="var(--ink-3)" stroke-width="1" vector-effect="non-scaling-stroke"/>` : ""}
+      ${fin(+vals[dot]) ? `<circle cx="${X(dot)}" cy="${Y(+vals[dot])}" r="3.5" fill="${color}" stroke="var(--surface)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` : ""}</svg>`;
+  }
+  const hourKey = ms => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: LIVE.TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:00`; };
+  function previews() {
+    const P = {}, now = Date.now(), W = F("weather").value, A = F("air").value, Td = F("tide").value, R = F("resp").value, S = F("sr311lite").value, Sf = F("safetylite").value;
+    if (W?.current) {
+      const c = W.current, fc = LIVE.feelsCat(c.temperature_2m, c.relative_humidity_2m, c.wind_speed_10m), i0 = Math.max(0, W.hourly.time.findIndex(t => t >= hourKey(now)));
+      P.heat = { num: U.tF(c.temperature_2m), sub: `Feels like ${U.tF(fc?.index)} · ${String(fc?.t || "").replace(/\. .*$/, "").replace(/ \(.*\)$/, "")}`, tone: fc?.c,
+        sp: sparkSvg(W.hourly.temperature_2m.slice(i0, i0 + 25), { color: "var(--accent)", nowAt: 0 }), lab: "Next 24 hours" };
+    }
+    if (A?.current) {
+      const a = A.current.us_aqi, c = LIVE.aqiCat(a), h = A.hourly || {}, i0 = Math.max(0, (h.time || []).findIndex(t => t >= hourKey(now)));
+      P.air = { num: num(a), sub: `Air quality index · ${c.t}`, tone: c.c, sp: sparkSvg((h.us_aqi || []).slice(i0, i0 + 25), { color: c.c, nowAt: 0 }), lab: "Next 24 hours" };
+    }
+    if (Td?.obs?.length) {
+      const l = Td.obs[Td.obs.length - 1], past = Td.obs.filter(p => p[0] >= now - D1 && p[0] % (30 * 6e4) < 6e4 * 6).map(p => p[1]);
+      const fut = (Td.pred || []).filter(p => p[0] > l[0] && p[0] <= now + D1 && p[0] % (30 * 6e4) < 6e4 * 6).map(p => p[1]);
+      P.harbor = { num: DASH.h.lv(l[1]), sub: l[1] >= 3.4 ? "Harbor level · minor flooding" : l[1] >= 2.5 ? "Harbor level · near flood stage" : "Harbor level · no flooding", tone: l[1] >= 3.4 ? "var(--s3)" : l[1] >= 2.5 ? "var(--s2)" : "var(--s0)",
+        sp: sparkSvg([...past, ...fut], { nowAt: past.length - 1 }), lab: "Last 24 h and the tide ahead" };
+    }
+    if (R?.city?.length) {
+      const c = R.city, r = c[c.length - 1], lv = r.ed_flu_level || "";
+      P.illness = { num: (+r.percent_visits_influenza).toFixed(1) + "%", sub: `of ER visits were for flu · ${lv.toLowerCase()}${r.ed_trends_influenza ? ", " + r.ed_trends_influenza.toLowerCase() : ""}`, tone: LCOL[lv],
+        sp: sparkSvg(c.slice(-16).map(x => +x.percent_visits_influenza), { color: "var(--accent)" }), lab: "Flu, last 16 weeks" };
+    }
+    if (S?.daily?.length) {
+      const dd = S.daily.map(grp).filter(r => fin(r.t)).sort((a, b) => a.t - b.t), lt = S.latest ? new Date(S.latest) : null;
+      const lastDay = lt ? Date.UTC(lt.getUTCFullYear(), lt.getUTCMonth(), lt.getUTCDate()) : Infinity, full = dd.filter(r => r.t < lastDay);
+      const s1 = full.slice(-7).reduce((a, r) => a + r.n, 0), s0 = full.slice(-14, -7).reduce((a, r) => a + r.n, 0), c = chg(s1, s0);
+      P.cityservices = { num: num(s1), sub: `311 requests in 7 days · ${chgTxt(c)} vs. week before`, tone: "var(--link)", sp: sparkSvg(full.map(r => r.n)), lab: "Requests per day, 30 days" };
+    }
+    if (Sf?.daily) {
+      const L = Sf.latest, dayL = Date.UTC(new Date(L).getUTCFullYear(), new Date(L).getUTCMonth(), new Date(L).getUTCDate()), wk = Array(12).fill(0);
+      Sf.daily.map(grp).forEach(r => { const i = Math.floor((dayL - r.t) / (7 * D1)); if (i >= 0 && i < 12) wk[11 - i] += r.n; });
+      const c = chg(Sf.hom, Sf.homLY);
+      P.safety = { num: num(Sf.hom), sub: `homicides this year · ${chgTxt(c)} vs. last year`, tone: fin(c) ? (c <= -.05 ? "var(--s0)" : c >= .05 ? "var(--s4)" : "var(--s2)") : "var(--line)", sp: sparkSvg(wk), lab: "Reported crimes per week, 12 weeks" };
+    }
+    return P;
+  }
+  function pvDraw() {
+    const P = previews();
+    U.$$("[data-pv]").forEach(el => { const p = P[el.dataset.pv]; if (!p) return;
+      el.style.setProperty("--tone", p.tone || "var(--line)");
+      el.querySelector(".pv-num").textContent = p.num; el.querySelector(".pv-sub").textContent = p.sub;
+      el.querySelector(".pv-sp").innerHTML = p.sp; el.querySelector(".pv-lab").textContent = p.lab; });
+  }
+  const PVFEEDS = ["weather", "air", "tide", "resp", "sr311lite", "safetylite"];
+
+  // =====================================================================================
+  // HUB
+  // =====================================================================================
   function hubShell() {
-    U.$("#dbBody").innerHTML = LIST.map(([g, items]) => `${sec(g, "")}<div class="hubgrid">${items.map(([k, ic, t, d, every]) => `
-      <a class="hubcard" href="#${k}"><span class="tile">${I(ic)}</span><div class="hub-in"><b>${t}</b><span>${d}</span><em class="hubv" id="hubv-${k}"></em><small><span class="livedot"></span>${every}</small></div>${I("chev", 20)}</a>`).join("")}</div>`).join("") + `
+    U.$("#dbBody").innerHTML = LIST.map(([g, items]) => `${sec(g, "")}<div class="pvgrid hub">${items.map(d => pvCard(d, true)).join("")}</div>`).join("") + `
       <div class="grid g2" style="margin-top:26px">
         <div class="card"><h3>For residents</h3><p>Each dashboard opens with a plain answer: is it safe, what's coming, what to do. Numbers and charts follow for anyone who wants more. In an emergency, call <a href="tel:911">911</a>; for city services, call <a href="tel:311">311</a>.</p></div>
         <div class="card"><h3>For researchers and officials</h3><p>Every chart has a <b>See the numbers</b> table and most tables download as CSV. Each dashboard names its sources, and the <a href="#live">Live feeds</a> page shows whether every source is answering right now. Neighborhood indicators are under <a href="#explore">Explore</a> and <a href="#download">Download</a>.</p></div>
       </div>`;
-  }
-  function hubDraw() {
-    const set = (k, html) => { const el = U.$("#hubv-" + k); if (el && html) el.innerHTML = html; };
-    const W = F("weather").value, A = F("air").value, Td = F("tide").value, R = F("resp").value;
-    if (W?.current) { const c = W.current, fc = LIVE.feelsCat(c.temperature_2m, c.relative_humidity_2m, c.wind_speed_10m); set("heat", `${U.tF(c.temperature_2m)} now, feels like ${U.tF(fc?.index)} · ${esc(fc?.t || "")}`); }
-    if (A?.current) { const a = A.current.us_aqi, c = LIVE.aqiCat(a); set("air", `Air quality index ${num(a)} · ${esc(c.t)}`); }
-    if (Td?.obs?.length) { const l = Td.obs[Td.obs.length - 1]; set("harbor", `Harbor at ${DASH.h.lv(l[1])} · ${l[1] >= 3.4 ? "minor flooding" : l[1] >= 2.5 ? "near flood stage" : "no flooding"}`); }
-    if (R?.city?.length) { const r = R.city[R.city.length - 1]; set("illness", `Flu ${esc(String(r.ed_flu_level || "").toLowerCase())}, COVID-19 ${esc(String(r.ed_covid_level || "").toLowerCase())}, RSV ${esc(String(r.ed_rsv_level || "").toLowerCase())} · week of ${esc(utcDay(Date.parse(r.week_end + "Z")).replace(/^\w+, /, ""))}`); }
-    set("cityservices", "Requests, open cases and time to close, by type, agency and district");
-    set("safety", "Homicides and shootings this year vs. last, crime types, 911 calls");
   }
 
   // =====================================================================================
@@ -326,7 +381,11 @@ const DASH2 = (() => {
     CSV["911-call-types"] = () => csvOf([["call_type", r => r.description], ["calls_last_7_days", r => r.n]], tc);
   }
 
-  const startHub = wire("dashboards", ["weather", "air", "tide", "resp"], hubDraw);
+  const startHub = wire("dashboards", PVFEEDS, pvDraw);
+  const startToday = wire("today", PVFEEDS, pvDraw);
+  const viewNow = () => (location.hash.slice(1) || "today").split("/")[0];
+  addEventListener("hashchange", () => { if (viewNow() === "today") startToday(); });
+  document.addEventListener("DOMContentLoaded", () => { if (viewNow() === "today") setTimeout(startToday, 50); });
   const startIll = wire("illness", ["resp"], illDraw);
   const startSr = wire("cityservices", ["sr311"], srDraw);
   const startSf = wire("safety", ["safety"], sfDraw);

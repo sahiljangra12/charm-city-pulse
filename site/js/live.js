@@ -250,6 +250,23 @@ const LIVE = (() => {
     return { callsLatest: cL, crimeLatest: L, callsDaily, callsPri, callsTop, callsDist, crimeDaily, cur, prev, ytd, ytdLY, shootYTD: shootYTD[0]?.n ?? null, shootLY: shootLY[0]?.n ?? null, dist };
   });
 
+  // light versions for the dashboard previews on Today and the Live hub (2 to 4 small queries each)
+  feed("sr311lite", async () => {
+    const [daily, latest] = await Promise.all([
+      obq(SR, { where: `${SR_REAL} AND CreatedDate >= CURRENT_TIMESTAMP - 30`, ...stats("CAST(CreatedDate AS DATE)", ["count", "RowID", "n"]) }),
+      obq(SR, { where: SR_REAL, ...stats("", ["max", "CreatedDate", "last"]) })]);
+    return { daily, latest: latest[0]?.last || null };
+  });
+  feed("safetylite", async () => {
+    const K = ["count", "RowID", "n"], L = (await obq(NIBRS, stats("", ["max", "CrimeDateTime", "last"])))[0]?.last || Date.now(), Y = 365 * 864e5;
+    const yr = new Date(L).getUTCFullYear(), jan = y => Date.UTC(y, 0, 1, 5), win = (a, b) => `CrimeDateTime >= ${tsq(a)} AND CrimeDateTime < ${tsq(b + 1000)}`;
+    const [daily, hom, homLY] = await Promise.all([
+      obq(NIBRS, { where: win(L - 84 * 864e5, L), ...stats("CAST(CrimeDateTime AS DATE)", K) }),
+      obq(NIBRS, { where: `Description = 'HOMICIDE' AND ${win(jan(yr), L)}`, ...stats("", K) }),
+      obq(NIBRS, { where: `Description = 'HOMICIDE' AND ${win(jan(yr - 1), L - Y)}`, ...stats("", K) })]);
+    return { latest: L, daily, hom: hom[0]?.n ?? null, homLY: homLY[0]?.n ?? null };
+  });
+
   // ---------- data-release watcher (site/data/meta.json) ----------
   feed("meta", () => U.getJSON("data/meta.json?t=" + Date.now(), { cache: "no-store" }));
   // ---------- Code Blue / Code Red, as declared by the city (pipeline/city_alerts.py, hourly) ----------
