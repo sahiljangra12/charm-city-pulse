@@ -9,13 +9,18 @@ An independent project. The waving city flag is the public-domain flag of Baltim
 
 ## What it does
 
+**Site map.** Top tabs: Today · Live (dashboards) · My block · Map · Get help · Data. The menu groups every page under Right now, Live dashboards, Help and services, Your area, For researchers and officials, and About.
+
 **Resident mode**
 - **Today:** a live verdict ("Take it easy outside") built from the NWS heat index or wind chill, EPA air monitors, NWS alerts and UV. It also has an animated sky scene, gauges, a 24-hour strip, a 7-day outlook and USGS stream gauges, all of which refresh on their own.
 - **My neighborhood:** address autocomplete leads to a report card on heat, trees, health, social vulnerability, housing and energy strain, and getting around and food. Uncertain estimates are flagged, and each report shows the FEMA flood zone at the exact address and the nearest cooling or warming centers for the current season.
 - **Map:** layers for scores, cooling and warming centers, FEMA flood zones, live gauges and air monitors, city parks, pools and recreation centers, and OpenStreetMap amenities. Click anywhere for that spot's flood zone and scores.
 - **Find help:** a seasonal list of centers, hotlines and programs.
 
-**Live dashboards**
+**Live dashboards** (`#dashboards`, the "Live" tab): a hub grouped into Environment, Health and City, each card with a live headline. Every dashboard opens with a plain answer, then charts, "See the numbers" tables and CSV downloads.
+- **Respiratory illness** (`#illness`): CDC emergency-visit shares for flu, COVID-19 and RSV in Baltimore City (with CDC levels and trends, and Maryland for comparison), and Maryland wastewater viral activity levels.
+- **City services (311)** (`#cityservices`): requests per day, the most common requests with share closed and average time to close, the open backlog, a map by request type, and tables by agency, council district and neighborhood (Open Baltimore, live statistics queries).
+- **Public safety** (`#safety`): homicides and shootings this year versus the same point last year, reported crime by week, by type (28-day and year-to-date comparisons) and by police district, and 911 calls by day, type and priority. Counts only; nothing about the people involved.
 - **Air quality** (`#air`, `site/js/air.js`): the people's version of [Baltimore Air](https://sahiljangra12.github.io/Baltimore-air/). It gives a plain answer ("The air is clean"), says what the air means for eight groups (kids, older adults, asthma, heart disease, pregnancy, outdoor workers, runners, everyone), and finds the best 2-hour window today and tomorrow. It also has a 24-hour strip, a 5-day outlook, today's main pollutant in plain words, the nearest EPA and Maryland monitors on a map, and steps for bad-air days. The banner photo hazes over as the AQI rises. Monitors come from Baltimore Air's hourly AirNow archive (this site's AirNow feed is the fallback); the forecast is CAMS via Open-Meteo for the saved address. English and Spanish.
 - **Heat and weather** (`#heat`): the reading at the NWS Inner Harbor station with the official heat index or wind chill, Code Red and Code Blue status, heat and cold alerts, 3 days back and 7 days ahead hour by hour with the NWS danger thresholds, the risky hours in the next 3 days, a 7-day table, downtown versus BWI Airport over the last 36 hours (the urban heat island, live), and the 10 neighborhoods with the hottest summer ground.
 - **Harbor and flooding** (`#harbor`): the Fort McHenry water level every 6 minutes against the tide table (surge) and the NWS forecast, with the official action, minor, moderate and major flood stages and what each level floods along the waterfront; high and low tides; every NWS stream gauge in and next to the city with flood stages, how close each is to flooding and a 3-day trend; a map; past and forecast rain; record crests; flood-related NWS alerts.
@@ -54,6 +59,9 @@ An independent project. The waving city flag is the public-domain flag of Baltim
 | Harbor water level, tide table, high and low tides | every 6 min | NOAA CO-OPS, station 8574680 (Fort McHenry) |
 | Flood stages, impacts, harbor flood forecast | every 15 min | NOAA National Water Prediction Service |
 | Observed weather downtown and at BWI | every 10 min | NWS stations KDMH and KBWI |
+| ER visits for flu, COVID-19, RSV; wastewater virus levels | hourly check, CDC updates weekly | CDC NSSP (rdmq-nq56) and NWSS (atcp-73re) |
+| 311 requests | every 30 min, city updates daily | Open Baltimore ArcGIS statistics queries |
+| Crime and 911 calls | every 30 min, city updates daily | Open Baltimore (NIBRS Group A, Calls for Service) |
 | Flood zone | on request | FEMA NFHL |
 | ACS 5-year, CDC PLACES, city cooling centers, parks, pools and rec centers | daily | `pipeline/refresh.py` in GitHub Actions |
 | Heat, land cover, heat vulnerability index | per study release | Baltimore Heat Atlas |
@@ -80,6 +88,7 @@ For the Census Bureau API, add a free key (https://api.census.gov/data/key_signu
 
 ## Layout
 - `site/`: the static app (no build step)
+- `site/js/dash2.js`: the Live dashboards hub, Respiratory illness, City services (311) and Public safety
 - `site/js/dash.js`: the Heat and weather and the Harbor and flooding dashboards (feeds in `site/js/live.js`)
 - `pipeline/refresh.py`: the daily data build (standard library only)
 - `pipeline/probe.py`: checks every browser-side API and its CORS header

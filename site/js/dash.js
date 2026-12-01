@@ -52,7 +52,7 @@ const DASH = (() => {
     const ctx = c.ctx; ctx.save(); ctx.strokeStyle = U.cssVar("--ink-2"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, y.top); ctx.lineTo(px, y.bottom); ctx.stroke();
     ctx.fillStyle = U.cssVar("--ink-2"); ctx.font = "700 11px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Now", px, y.top - 4); ctx.restore();
   } };
-  function chart(id, type, datasets, { min, max, lines = [], yTitle = "", fmt = v => v, yMin, yMax, now = true } = {}) {
+  function chart(id, type, datasets, { min, max, lines = [], yTitle = "", fmt = v => v, yMin, yMax, now = true, xticks, tickFmt, titleFmt, stacked = false } = {}) {
     const el = U.$("#" + id); if (!el || typeof Chart === "undefined") return;
     const again = !!charts[id]; if (again) charts[id].destroy();
     const ink = U.cssVar("--ink-2"), grid = U.cssVar("--line"), shown = datasets.filter(d => !d.hideLegend);
@@ -61,12 +61,12 @@ const DASH = (() => {
       layout: { padding: { top: 14 } }, interaction: { mode: "nearest", axis: "x", intersect: false },
       plugins: {
         legend: { display: shown.length > 1, labels: { color: ink, boxWidth: 16, boxHeight: 3, filter: it => !datasets[it.datasetIndex].hideLegend } },
-        tooltip: { callbacks: { title: it => it.length ? when(it[0].parsed.x) : "", label: c => `${c.dataset.label}: ${fmt(c.parsed.y)}` } },
+        tooltip: { callbacks: { title: it => it.length ? (titleFmt || when)(it[0].parsed.x) : "", label: c => `${c.dataset.label}: ${fmt(c.parsed.y)}` } },
         hlines: { lines }, nowline: { on: now },
       },
       scales: {
-        x: { type: "linear", min, max, offset: type === "bar", grid: { color: grid }, afterBuildTicks: ax => { ax.ticks = ticks(min, max).map(value => ({ value })); }, ticks: { color: ink, maxRotation: 0, autoSkip: true, callback: tick } },
-        y: { min: yMin, max: yMax, grid: { color: grid }, ticks: { color: ink }, title: { display: !!yTitle, text: yTitle, color: ink }, beginAtZero: type === "bar" },
+        x: { type: "linear", min, max, offset: type === "bar", grid: { color: grid }, stacked, afterBuildTicks: ax => { ax.ticks = (xticks || ticks)(min, max).map(value => ({ value })); }, ticks: { color: ink, maxRotation: 0, autoSkip: true, callback: tickFmt || tick } },
+        y: { stacked, min: yMin, max: yMax, grid: { color: grid }, ticks: { color: ink }, title: { display: !!yTitle, text: yTitle, color: ink }, beginAtZero: type === "bar" },
       } } });
   }
   const line = (label, data, color, extra = {}) => ({ label, data: data.map(([x, y]) => ({ x, y })), borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: .25, ...extra });
@@ -397,6 +397,7 @@ const DASH = (() => {
   const startHarbor = wire("harbor", ["tide", "nwps", "streams", "wx10", "alerts"], harborDraw);
   const startHeat = wire("heat", ["wx10", "obs", "alerts", "city"], heatDraw);
   return {
+    h: { T, when, day, hourOf, dateKey, fin, esc, pill, ago, skel, ext, kpi, chart, line, wire, isC, lv, catOf, FCAT, feels },
     views: {
       harbor: { init() { harborShell(); }, show() { startHarbor(); setTimeout(() => hbMap && hbMap.invalidateSize(), 120); }, unit() { harborDraw(); }, reload() { harborDraw(); } },
       heat: { init() { heatShell(); }, show() { startHeat(); }, unit() { heatDraw(); }, reload() { heatDraw(); } },

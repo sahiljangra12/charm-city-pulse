@@ -68,7 +68,8 @@
   <div class="section-h prio-h"><div><h2>Right now in Baltimore</h2><p class="sub" id="hPrioSub">Checking the forecast, air and warnings</p></div><span class="livetag"><span class="livedot"></span>Live</span></div>
   <div class="prios" id="hPrio"><div class="prio skeleton" style="height:118px"></div><div class="prio skeleton" style="height:96px"></div></div>
   <div id="hMyArea"></div>
-  <div class="dash-links"><a class="dash-link" href="#heat"><span class="tile" data-icon="thermo"></span><span><b>Heat and weather dashboard</b><small>Heat index, wind chill, risky hours, downtown vs. BWI</small></span><span class="livetag"><span class="livedot"></span>Live</span></a><a class="dash-link" href="#air"><span class="tile" data-icon="wind"></span><span><b>Air quality</b><small>Who should take it easy, best time to go out, 5-day outlook</small></span><span class="livetag"><span class="livedot"></span>Live</span></a><a class="dash-link" href="#harbor"><span class="tile" data-icon="waves"></span><span><b>Harbor and flooding dashboard</b><small>Tides, flood forecast, stream gauges, rain</small></span><span class="livetag"><span class="livedot"></span>Live</span></a></div>
+  <div class="section-h"><div><h2>Live dashboards</h2><p class="sub">Updated on their own while you look: weather, air, water, health and city services.</p></div><a href="#dashboards">See all</a></div>
+  <div class="dash-links" id="hDash"></div>
 
   <div class="section-h" id="forecastAnchor"><h2>Weather: next 12 hours</h2></div>
   <div class="hours" id="hHours"></div>
@@ -182,19 +183,46 @@
   <div id="servicesBody"></div>
 </section>
 
-<!-- ======================= LIVE DASHBOARDS (js/dash.js, js/air.js) ======================= -->
+<!-- ======================= LIVE DASHBOARDS (js/dash.js, js/air.js, js/dash2.js) ======================= -->
+<section class="view" id="v-dashboards">
+  <div class="pagehead"><h1>Live dashboards</h1><p>Baltimore's weather, air, water, health and city services, live from public data. Plain answers first, with the numbers behind them for researchers and officials.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
+  <div id="dbBody"></div>
+</section>
+
+<section class="view" id="v-illness">
+  <div class="pagehead"><h1>Respiratory illness</h1><p>How much flu, COVID-19 and RSV is going around Baltimore, from emergency rooms and wastewater, updated weekly by the CDC.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
+  <div id="ilBody"></div>
+</section>
+
+<section class="view" id="v-cityservices">
+  <div class="pagehead"><h1>City services (311)</h1><p>What people report to 311, where, and how quickly the city closes requests. From Open Baltimore, updated daily.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
+  <div id="csBody"></div>
+</section>
+
+<section class="view" id="v-safety">
+  <div class="pagehead"><h1>Public safety</h1><p>Reported crime and 911 calls, with trends compared with last year. From the Baltimore Police Department via Open Baltimore, updated daily.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
+  <div id="sfBody"></div>
+</section>
+
 <section class="view" id="v-air">
   <div class="pagehead"><h1>Air quality</h1><p>Is the air OK to breathe today? Plain answers for you and your family, from Baltimore's official air monitors and the air forecast.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
   <div id="airBody"><div class="card skeleton" style="height:260px"></div></div>
 </section>
 
 <section class="view" id="v-harbor">
   <div class="pagehead"><h1>Harbor and flooding</h1><p>Live water level at the harbor, the flood forecast, every city stream gauge and the rain, in one place.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
   <div id="hbBody"></div>
 </section>
 
 <section class="view" id="v-heat">
   <div class="pagehead"><h1>Heat and weather</h1><p>Live heat index and wind chill, risky hours ahead, downtown versus the airport, and the neighborhoods that heat up most.</p></div>
+  <nav class="subnav" data-dash aria-label="Live dashboards"></nav>
   <div id="hxBody"></div>
 </section>
 
@@ -417,6 +445,7 @@ try { if ((localStorage.getItem("ccp.lang") || ((navigator.language || "").toLow
 <script src="js/ease.js?v=__BUILD__"></script>
 <script src="js/life.js?v=__BUILD__"></script>
 <script src="js/dash.js?v=__BUILD__"></script>
+<script src="js/dash2.js?v=__BUILD__"></script>
 <script src="js/air.js?v=__BUILD__"></script>
 <script src="js/app.js?v=__BUILD__"></script>
 <script defer src="https://sahiljangra12.github.io/ask/ask.js" data-site="Charm City Pulse"></script>

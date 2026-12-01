@@ -308,6 +308,7 @@ const LIFE = (() => {
     ["plan", "plan", "Plan my day", "Best hours for walks, kids and chores"],
     ["today", "hero_day", "Today", "Weather, air and alerts right now"],
     ["air", "hero_night", "Air quality", "Is the air OK? Who should take it easy"],
+    ["dashboards", "hero_night", "Live dashboards", "Weather, air, water, illness, 311 and safety, live"],
     ["heat", "sunrise", "Heat and weather", "Live heat index, wind chill and risky hours"],
     ["harbor", "harbor", "Harbor and flooding", "Live tides, flood stages and streams"],
   ];
@@ -324,7 +325,7 @@ const LIFE = (() => {
     ["vacant house buy home lot adopt", "Homes and lots", "#community/sec-chomes"], ["tree garden green", "Trees and gardens", "#community/sec-cgreen"], ["trash recycling pickup day bulk", "Trash and recycling day", "#place/sec-services"],
     ["311 pothole streetlight request report", "311 requests near you", "#place/sec-street"], ["parking permit zone sweeping tow", "Parking and sweeping", "#place/sec-street"], ["snow emergency route tow", "Snow emergency routes", "#map"],
     ["warming center cold shelter bed code blue", "Warm places and shelters", "#help/sec-places"], ["cooling center heat code red", "Cool places", "#help/sec-places"], ["bus train transit stop", "Buses and trains near you", "#place/sec-transit"],
-    ["weather pollen", "Weather today", "#today"], ["air quality pollution smog smoke ozone asthma breathe", "Air quality", "#air"], ["flood risk basement", "Flood risk at your address", "#place"],
+    ["weather pollen", "Weather today", "#today"], ["air quality pollution smog smoke ozone asthma breathe", "Air quality", "#air"], ["flood risk basement", "Flood risk at your address", "#place"], ["flu covid rsv sick virus illness wastewater respiratory", "Respiratory illness dashboard", "#illness"], ["311 request pothole trash complaint service report", "City services (311) dashboard", "#cityservices"], ["crime safety police 911 shooting homicide", "Public safety dashboard", "#safety"], ["dashboard live data", "All live dashboards", "#dashboards"],
     ["harbor tide flood flooding stream river gauge surge storm high water", "Harbor and flooding dashboard", "#harbor"], ["heat index wind chill cold hot temperature humidity code red blue forecast", "Heat and weather dashboard", "#heat"],
   ];
   function servicesShow() {

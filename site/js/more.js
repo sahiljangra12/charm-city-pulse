@@ -181,6 +181,7 @@ const MORE = (() => {
   // ---------- "How it works" ----------
   const GUIDE = [
     ["sun", "#today", "Today", "Is it safe to be outside right now?", "A one-line answer from live weather, air quality and alerts, what matters most right now, and the forecast for the next hours and the week."],
+    ["gauge", "#dashboards", "Live dashboards", "What is happening in Baltimore right now?", "Six dashboards that update on their own: heat and weather, air quality, the harbor and flooding, flu and COVID-19, 311 city services, and public safety. Each starts with a plain answer and ends with the numbers, which researchers can download."],
     ["calendar", "#plan", "Plan my day", "When is the best time to go out?", "Pick a walk, run, bike ride, kids playing outside, yard work or a market trip. It finds the best hours in the next two days and can add them to your calendar."],
     ["pin", "#place", "My block", "How does my block compare?", "Type an address to see its summer heat, tree shade, flood risk, lead risk, the closest warm or cool place, food help, the next buses, and how the neighborhood is changing."],
     ["map", "#map", "Map", "Where is the nearest…?", "Turn on what you need: warming and cooling centers, flood zones, air monitors, parks, water fountains, food help, bus stops and more. Tap any spot to check it."],

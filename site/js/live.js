@@ -19,6 +19,9 @@ const LIVE = (() => {
     { id: "streams", name: "Three days of stream levels at gauges with flood stages", by: "USGS Water Data APIs (continuous values)", url: "https://api.waterdata.usgs.gov/", every: 15 },
     { id: "obs", name: "Observed temperature at the Inner Harbor and BWI Airport", by: "National Weather Service stations KDMH and KBWI", url: "https://www.weather.gov/documentation/services-web-api", every: 10 },
     { id: "wx10", name: "Hourly temperature, humidity, wind and rain, past 3 days and next 7", by: "Open-Meteo (NOAA GFS/HRRR and other models)", url: "https://open-meteo.com/en/docs", every: 15 },
+    { id: "resp", name: "Emergency visits for COVID-19, flu and RSV, and Maryland wastewater virus levels", by: "CDC National Syndromic Surveillance Program and National Wastewater Surveillance System (data.cdc.gov)", url: "https://www.cdc.gov/nssp/", every: 60 },
+    { id: "sr311", name: "311 service requests: counts, types, agencies and time to close", by: "Baltimore City 311 via Open Baltimore", url: "https://data.baltimorecity.gov/", every: 30 },
+    { id: "safety", name: "911 calls for service and reported crime (NIBRS Group A)", by: "Baltimore Police Department via Open Baltimore", url: "https://data.baltimorecity.gov/", every: 30 },
     { id: "meta", name: "Neighborhood data releases (Census ACS, CDC PLACES, city layers)", by: "Charm City Pulse daily build (GitHub Actions)", url: "https://github.com/sahiljangra12/charm-city-pulse/actions", every: 15 },
   ];
   const status = {};
@@ -172,6 +175,81 @@ const LIVE = (() => {
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max` +
     `&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=${encodeURIComponent(TZ)}&timeformat=unixtime&past_days=3&forecast_days=7`, {}, 20000));
 
+  // ---------- Respiratory illness dashboard: CDC emergency-visit and wastewater surveillance (Socrata, no key) ----------
+  const CDC = (id, q) => U.getJSON(`https://data.cdc.gov/resource/${id}.json?${q}`, {}, 25000);
+  const soql = o => Object.entries(o).map(([k, v]) => `$${k}=${encodeURIComponent(v)}`).join("&");
+  const sinceDays = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+  feed("resp", async () => {
+    const byWeek = rows => { const m = {}; rows.forEach(r => { m[r.week_end.slice(0, 10)] = r; }); return Object.values(m).sort((a, b) => a.week_end.localeCompare(b.week_end)); };
+    const [city, state, ww] = await Promise.all([
+      CDC("rdmq-nq56", soql({ where: `county='Baltimore City' AND week_end > '${sinceDays(400)}'`, order: "week_end", limit: 500 })),
+      CDC("rdmq-nq56", soql({ where: `geography='Maryland' AND county='All' AND week_end > '${sinceDays(400)}'`, order: "week_end", limit: 500 })).catch(() => []),
+      CDC("atcp-73re", soql({ where: `state_territory='Maryland' AND week_end > '${sinceDays(220)}'`, order: "week_end", limit: 5000 })).catch(() => []),
+    ]);
+    if (!city.length) throw new Error("No CDC emergency-visit data for Baltimore City");
+    return { city: byWeek(city), state: byWeek(state), ww };
+  });
+
+  // ---------- City services (311) and Public safety dashboards: Open Baltimore ArcGIS statistics queries ----------
+  const OB = "https://services1.arcgis.com/UWYHeuuJISiGmgXx/ArcGIS/rest/services";
+  async function obq(svc, p) {
+    const j = await U.getJSON(`${OB}/${svc}/FeatureServer/0/query?` + new URLSearchParams({ f: "json", ...p }), {}, 30000);
+    if (j.error) throw new Error(j.error.message || (j.error.details || []).join(" ") || "Open Baltimore query failed");
+    return (j.features || []).map(f => f.attributes);
+  }
+  const stats = (group, ...s) => ({ ...(group ? { groupByFieldsForStatistics: group } : {}), outStatistics: JSON.stringify(s.map(([t, f, n]) => ({ statisticType: t, onStatisticField: f, outStatisticFieldName: n }))) });
+  const tsq = ms => `TIMESTAMP '${new Date(ms).toISOString().slice(0, 19).replace("T", " ")}'`;
+  const SR = "311_Customer_Service_Requests_current";
+  // ECC "information requests" are questions answered on the phone, not problems to fix; duplicates are repeats of one problem
+  const SR_REAL = "SRType NOT LIKE 'ECC-%' AND SRStatus NOT LIKE '%Duplicate%'";
+  const SR_OPEN = "SRStatus IN ('New','Open','Pending','Hold')";
+  feed("sr311", async () => {
+    const d = n => `${SR_REAL} AND CreatedDate >= CURRENT_TIMESTAMP - ${n}`, closed = n => `${d(n)} AND CloseDate IS NOT NULL`;
+    const C = ["count", "RowID", "n"], AVG = ["avg", "CloseDate - CreatedDate", "days"];
+    const [daily, types, typesClosed, agency, agencyClosed, council, councilClosed, councilOpen, openTypes, method, nbhd, latest] = await Promise.all([
+      obq(SR, { where: d(60), ...stats("CAST(CreatedDate AS DATE)", C) }),
+      obq(SR, { where: d(30), ...stats("SRType", C), orderByFields: "n DESC", resultRecordCount: 40 }),
+      obq(SR, { where: closed(30), ...stats("SRType", C, AVG), resultRecordCount: 2000 }),
+      obq(SR, { where: d(30), ...stats("Agency", C) }),
+      obq(SR, { where: closed(30), ...stats("Agency", C, AVG) }),
+      obq(SR, { where: d(30), ...stats("CouncilDistrict", C) }),
+      obq(SR, { where: closed(30), ...stats("CouncilDistrict", C, AVG) }),
+      obq(SR, { where: `${d(30)} AND ${SR_OPEN}`, ...stats("CouncilDistrict", C) }),
+      obq(SR, { where: `${d(180)} AND ${SR_OPEN}`, ...stats("SRType", C), orderByFields: "n DESC", resultRecordCount: 15 }),
+      obq(SR, { where: d(30), ...stats("MethodReceived", C) }),
+      obq(SR, { where: d(30), ...stats("Neighborhood", C), orderByFields: "n DESC", resultRecordCount: 300 }),
+      obq(SR, { where: SR_REAL, ...stats("", ["max", "CreatedDate", "last"]) }),
+    ]);
+    return { daily, types, typesClosed, agency, agencyClosed, council, councilClosed, councilOpen, openTypes, method, nbhd, latest: latest[0]?.last || null };
+  });
+  // points for one request type, for the 311 map (on demand, not a timed feed)
+  const sr311Points = (type, days = 30) => obq(SR, { where: `${SR_REAL} AND CreatedDate >= CURRENT_TIMESTAMP - ${days} AND SRType = '${String(type).replace(/'/g, "''")}'`,
+    outFields: "SRType,SRStatus,CreatedDate,CloseDate,Neighborhood,Latitude,Longitude,Agency", resultRecordCount: 2000, orderByFields: "CreatedDate DESC" });
+  const CFS = "CallsForService_CurrentYear", NIBRS = "NIBRS_GroupA_Crime_Data";
+  feed("safety", async () => {
+    const C = ["count", "ESRI_OID", "n"], K = ["count", "RowID", "n"];
+    const [cLatest, nLatest] = await Promise.all([obq(CFS, stats("", ["max", "callDateTime", "last"])), obq(NIBRS, stats("", ["max", "CrimeDateTime", "last"]))]);
+    const cL = cLatest[0]?.last || Date.now(), L = nLatest[0]?.last || Date.now(), Y = 365 * 864e5, W = 28 * 864e5;
+    const yr = new Date(L).getUTCFullYear(), jan = y => Date.UTC(y, 0, 1, 5);   // Jan 1, midnight Baltimore time
+    const win = (a, b) => `CrimeDateTime >= ${tsq(a)} AND CrimeDateTime < ${tsq(b + 1000)}`;
+    const cw = n => `callDateTime >= ${tsq(cL - n * 864e5)}`;
+    const [callsDaily, callsPri, callsTop, callsDist, crimeDaily, cur, prev, ytd, ytdLY, shootYTD, shootLY, dist] = await Promise.all([
+      obq(CFS, { where: cw(30), ...stats("CAST(callDateTime AS DATE)", C) }),
+      obq(CFS, { where: cw(7), ...stats("priority", C) }),
+      obq(CFS, { where: cw(7), ...stats("description", C), orderByFields: "n DESC", resultRecordCount: 20 }),
+      obq(CFS, { where: cw(7), ...stats("PoliceDistrict", C) }),
+      obq(NIBRS, { where: win(L - 182 * 864e5, L), ...stats("CAST(CrimeDateTime AS DATE)", K) }),
+      obq(NIBRS, { where: win(L - W, L), ...stats("Description", K) }),
+      obq(NIBRS, { where: win(L - 2 * W, L - W), ...stats("Description", K) }),
+      obq(NIBRS, { where: win(jan(yr), L), ...stats("Description", K) }),
+      obq(NIBRS, { where: win(jan(yr - 1), L - Y), ...stats("Description", K) }),
+      obq(NIBRS, { where: `Shooting = 'Y' AND ${win(jan(yr), L)}`, ...stats("", K) }),
+      obq(NIBRS, { where: `Shooting = 'Y' AND ${win(jan(yr - 1), L - Y)}`, ...stats("", K) }),
+      obq(NIBRS, { where: win(L - W, L), ...stats("New_District", K) }),
+    ]);
+    return { callsLatest: cL, crimeLatest: L, callsDaily, callsPri, callsTop, callsDist, crimeDaily, cur, prev, ytd, ytdLY, shootYTD: shootYTD[0]?.n ?? null, shootLY: shootLY[0]?.n ?? null, dist };
+  });
+
   // ---------- data-release watcher (site/data/meta.json) ----------
   feed("meta", () => U.getJSON("data/meta.json?t=" + Date.now(), { cache: "no-store" }));
   // ---------- Code Blue / Code Red, as declared by the city (pipeline/city_alerts.py, hourly) ----------
@@ -308,5 +386,5 @@ const LIVE = (() => {
   const WMO = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Freezing fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunderstorms", 96: "Thunderstorms with hail", 99: "Thunderstorms with hail" };
   const sky = c => c === 0 || c === 1 ? "clear" : c <= 3 ? "cloudy" : c <= 48 ? "fog" : c <= 67 || (c >= 80 && c <= 82) ? "rain" : c <= 77 || c === 85 || c === 86 ? "snow" : "storm";
 
-  return { TZ, cityAlert, snowEmergency, CENTER, BBOX, SOURCES, status, feeds, PCODES, OSM, osm, NFHL, floodLayer: () => floodLayer, floodAt, suggest, geocode, aqiCat, feelsCat, uvCat, season, WMO, sky };
+  return { TZ, sr311Points, cityAlert, snowEmergency, CENTER, BBOX, SOURCES, status, feeds, PCODES, OSM, osm, NFHL, floodLayer: () => floodLayer, floodAt, suggest, geocode, aqiCat, feelsCat, uvCat, season, WMO, sky };
 })();

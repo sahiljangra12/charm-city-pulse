@@ -1,8 +1,10 @@
 /* Core: data, routing, navigation, units, theme, maps, address search, live data-release watcher */
 const APP = (() => {
-  const TABS = [["today", "Today", "sun"], ["plan", "Plan", "calendar"], ["place", "My block", "pin"], ["map", "Map", "map"], ["help", "Help", "phone"]];
+  const TABS = [["today", "Today", "sun"], ["dashboards", "Live", "gauge"], ["place", "My block", "pin"], ["map", "Map", "map"], ["help", "Get help", "phone"]];
+  // pages that light up a parent tab: every live dashboard under Live, every help and services page under Get help
+  const DASHES = ["heat", "air", "harbor", "illness", "cityservices", "safety"], HELPS = ["now", "services", "money", "health", "family", "seniors", "jobs", "community"];
   const DATA = [["brief", "City brief"], ["explore", "Explore"], ["compare", "Compare"], ["correlate", "Correlate"], ["live", "Live feeds"], ["status", "Data health"], ["methods", "Methods"], ["download", "Download"], ["refs", "Sources"], ["about", "About"]];
-  const ALL = [...TABS.map(t => t[0]), ...DATA.map(t => t[0]), "guide", "now", "nb", "money", "health", "family", "seniors", "jobs", "community", "services", "harbor", "heat", "air"];
+  const ALL = [...TABS.map(t => t[0]), ...DATA.map(t => t[0]), "plan", "guide", "now", "nb", "money", "health", "family", "seniors", "jobs", "community", "services", "harbor", "heat", "air", "illness", "cityservices", "safety"];
   const VIEWS = {}; const inited = {};
   const A = { data: null, maps: [], view: null };
 
@@ -130,18 +132,18 @@ const APP = (() => {
     const link = ([k, t, ic]) => `<a href="#${k}" data-tab="${k}">${I(ic, 20)}<span>${t}</span></a>`;
     U.$("#mainnav").innerHTML = TABS.map(link).join("") + link(["explore", "Data", "chart"]).replace('data-tab="explore"', 'data-tab="data"');
     // phone tab bar: the four things people use most, plus More (opens the full menu)
-    U.$("#appbar").innerHTML = [["today", "Today", "sun"], ["place", "My block", "pin"], ["help", "Get help", "phone"], ["map", "Map", "map"], ["services", "Services", "grid"]].map(link).join("");
+    U.$("#appbar").innerHTML = [["today", "Today", "sun"], ["dashboards", "Live", "gauge"], ["place", "My block", "pin"], ["help", "Get help", "phone"], ["services", "Services", "grid"]].map(link).join("");
     const sub = DATA.map(([k, t]) => `<a href="#${k}" data-s="${k}">${t}</a>`).join("");
     U.$$("[data-sub]").forEach(n => n.innerHTML = sub);
     U.$("#alertBtn").innerHTML = I("bell", 20); U.$("#dataBtn").innerHTML = I("chart", 20); U.$("#sheetClose").innerHTML = I("x", 20);
     U.$$("[data-icon]").forEach(t => t.innerHTML = I(t.dataset.icon, 22));
   }
   function renderNav(active) {
-    const key = isData(active) ? "data" : active;
+    const key = isData(active) ? "data" : DASHES.includes(active) ? "dashboards" : HELPS.includes(active) ? "help" : active;
     U.$$("#mainnav a, #appbar a").forEach(a => { const on = a.dataset.tab === key; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
     U.$("#dataBtn").classList.toggle("on", isData(active));
-    U.$$("[data-sub] a").forEach(a => a.classList.toggle("on", a.dataset.s === active));
-    const cur = U.$(`#v-${active} [data-sub] a.on`); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+    U.$$("[data-sub] a, [data-dash] a").forEach(a => a.classList.toggle("on", a.dataset.s === active));
+    const cur = U.$(`#v-${active} [data-sub] a.on, #v-${active} [data-dash] a.on`); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
   }
   function setUnit(u) {
     U.store.set("unit", u); U.$$("[data-unit]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.unit === u)));
@@ -197,7 +199,7 @@ const APP = (() => {
       }
     }
     stamp();
-    Object.assign(VIEWS, RES.views, PLAN.views, RSC.views, REFS.views, BRIEF.views, HEALTH.views, EASE.views, OFF.views, LIFE.views, DASH.views, AIR.views);
+    Object.assign(VIEWS, RES.views, PLAN.views, RSC.views, REFS.views, BRIEF.views, HEALTH.views, EASE.views, OFF.views, LIFE.views, DASH.views, AIR.views, DASH2.views);
     ALERTS.init(); segThumbs(); parallax();
     route.first = true;
     addEventListener("hashchange", () => {

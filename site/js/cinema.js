@@ -76,8 +76,8 @@ const CINEMA = (() => {
   }
 
   // ---------- page banners ----------
-  const BANNER = { air: "sunrise", harbor: "harbor", heat: "hero_day", money: "money", health: "health", family: "family", seniors: "seniors", jobs: "jobs", community: "community", services: "services", now: "help", nb: "data", guide: "sunrise", brief: "harbor", plan: "plan", place: "block", map: "places", help: "help", explore: "data", compare: "harbor", correlate: "water", live: "hero_night", status: "hero_night", methods: "data", download: "sunrise", refs: "harbor", about: "hero_day" };
-  const EYEBROW = { air: "Live dashboard", harbor: "Live dashboard", heat: "Live dashboard", money: "Money help", health: "Health", family: "Family and kids", seniors: "Seniors", jobs: "Jobs and learning", community: "Community", services: "All services", now: "Help", nb: "For city and state staff", guide: "Start here", brief: "For city and state staff", plan: "Plan", place: "My block", map: "Map", help: "Help", explore: "Data", compare: "Data", correlate: "Data", live: "Data", status: "Data", methods: "Data", download: "Data", refs: "Sources", about: "About" };
+  const BANNER = { dashboards: "hero_night", illness: "health", cityservices: "community", safety: "block", air: "sunrise", harbor: "harbor", heat: "hero_day", money: "money", health: "health", family: "family", seniors: "seniors", jobs: "jobs", community: "community", services: "services", now: "help", nb: "data", guide: "sunrise", brief: "harbor", plan: "plan", place: "block", map: "places", help: "help", explore: "data", compare: "harbor", correlate: "water", live: "hero_night", status: "hero_night", methods: "data", download: "sunrise", refs: "harbor", about: "hero_day" };
+  const EYEBROW = { dashboards: "Live", illness: "Live dashboard", cityservices: "Live dashboard", safety: "Live dashboard", air: "Live dashboard", harbor: "Live dashboard", heat: "Live dashboard", money: "Money help", health: "Health", family: "Family and kids", seniors: "Seniors", jobs: "Jobs and learning", community: "Community", services: "All services", now: "Help", nb: "For city and state staff", guide: "Start here", brief: "For city and state staff", plan: "Plan", place: "My block", map: "Map", help: "Help", explore: "Data", compare: "Data", correlate: "Data", live: "Data", status: "Data", methods: "Data", download: "Data", refs: "Sources", about: "About" };
   function banners() {
     Object.entries(BANNER).forEach(([v, img]) => {
       const ph = U.$(`#v-${v} .pagehead`); if (!ph || ph.classList.contains("banner")) return;
@@ -110,11 +110,18 @@ const CINEMA = (() => {
   // ---------- full-screen menu ----------
   function menu() {
     const m = U.$("#menu"), b = U.$("#menuBtn");
-    const main = [["now", "Get help now"], ["today", "Today"], ["air", "Air quality"], ["heat", "Heat and weather"], ["harbor", "Harbor and flooding"], ["services", "All services"], ["money", "Money help"], ["health", "Health"], ["family", "Family and kids"], ["seniors", "Seniors"], ["jobs", "Jobs and learning"], ["community", "Community"], ["place", "My block"], ["map", "Map"], ["help", "Get help"], ["plan", "Plan my day"], ["guide", "How it works"]];
-    const data = [["brief", "City brief"], ["explore", "Explore"], ["compare", "Compare"], ["correlate", "Correlate"], ["live", "Live feeds"], ["status", "Data health"], ["methods", "Methods"], ["download", "Download"], ["refs", "Sources"], ["about", "About"]];
-    U.$("#menuNav").innerHTML = `<div class="menu-main">${main.map(([k, t], i) => `<a href="#${k}" style="--i:${i}">${t}</a>`).join("")}</div>
-      <div class="menu-sub"><span class="eyebrow">For researchers and officials</span>${data.map(([k, t], i) => `<a href="#${k}" style="--i:${i + 17}">${t}</a>`).join("")}</div>
-      <div class="menu-foot" style="--i:27"><button class="xbtn" id="menuAlerts">${I("bell", 16)}<span>Get alerts</span></button><button class="xbtn" data-easy aria-pressed="false">${I("search", 16)}<span>Easy reading</span></button><button class="xbtn" data-speak aria-pressed="false">${I("volume", 16)}<span>Read aloud</span></button><a class="xbtn call" href="tel:311">${I("phone", 16)}<span>Call 311</span></a></div>`;
+    // grouped by what people come for: right now, live dashboards, help, their area, research, about
+    const GROUPS = [
+      ["Right now", [["today", "Today"], ["now", "Get help now"], ["plan", "Plan my day"], ["dashboards", "All live dashboards"]]],
+      ["Live dashboards", [["heat", "Heat and weather"], ["air", "Air quality"], ["harbor", "Harbor and flooding"], ["illness", "Respiratory illness"], ["cityservices", "City services (311)"], ["safety", "Public safety"]]],
+      ["Help and services", [["help", "Get help"], ["services", "All services"], ["money", "Money help"], ["health", "Health"], ["family", "Family and kids"], ["seniors", "Seniors"], ["jobs", "Jobs and learning"], ["community", "Community"]]],
+      ["Your area", [["place", "My block"], ["map", "Map"]]],
+      ["For researchers and officials", [["brief", "City brief"], ["explore", "Explore"], ["compare", "Compare"], ["correlate", "Correlate"], ["live", "Live feeds"], ["status", "Data health"], ["methods", "Methods"], ["download", "Download"]]],
+      ["About", [["guide", "How it works"], ["refs", "Sources"], ["about", "About"]]],
+    ];
+    let n = 0;
+    U.$("#menuNav").innerHTML = `<div class="menu-groups">${GROUPS.map(([g, items], gi) => `<div class="menu-group${gi === 0 ? " first" : ""}"><span class="eyebrow">${g}</span>${items.map(([k, t]) => `<a href="#${k}" style="--i:${n++}">${t}</a>`).join("")}</div>`).join("")}</div>
+      <div class="menu-foot" style="--i:40"><button class="xbtn" id="menuAlerts">${I("bell", 16)}<span>Get alerts</span></button><button class="xbtn" data-easy aria-pressed="false">${I("search", 16)}<span>Easy reading</span></button><button class="xbtn" data-speak aria-pressed="false">${I("volume", 16)}<span>Read aloud</span></button><a class="xbtn call" href="tel:311">${I("phone", 16)}<span>Call 311</span></a></div>`;
     const set = on => { m.classList.toggle("on", on); document.body.classList.toggle("menu-open", on); b.setAttribute("aria-expanded", String(on)); m.setAttribute("aria-hidden", String(!on)); b.setAttribute("aria-label", on ? "Close menu" : "Open menu"); };
     b.onclick = () => set(!m.classList.contains("on"));
     U.$("#menuAlerts").onclick = () => { set(false); setTimeout(() => ALERTS.open(), 200); };
