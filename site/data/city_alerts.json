@@ -3,15 +3,7 @@
  "active": [],
  "last": {
   "blue": null,
-  "red": {
-   "kind": "red",
-   "title": "Health Commissioner Declares Code Red Extreme Heat Alert for Wednesday, July 15th and Thursday, July 16th",
-   "summary": "Dr. Michelle Taylor, Baltimore City Commissioner of Health, has declared a Code Red Extreme Heat Alert for Wednesday, July 15, 2026 through Thursday, July 16, 2026.",
-   "url": "https://www.baltimorecity.gov/health/news/health-commissioner-declares-code-red-extreme-heat-alert-for-wednesday-july-15th-and-thursday-july-16th",
-   "posted": "2026-07-14",
-   "until": "2026-07-16",
-   "active": false
-  }
+  "red": null
  },
  "water": [
   {
@@ -28,5 +20,5 @@
   "latest": null
  },
  "snow_source": "https://www.baltimorecity.gov/transportation/news-media",
- "changed": "2026-12-06T13:55+00:00"
+ "changed": "2026-12-14T23:22+00:00"
 }
