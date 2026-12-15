@@ -5,20 +5,12 @@
   "blue": null,
   "red": null
  },
- "water": [
-  {
-   "kind": "supply",
-   "title": "DPW Expands Susquehanna Water Deliveries to Western Service Area",
-   "summary": "Susquehanna-blended water will now circulate throughout entire regional water distribution system.",
-   "url": "https://www.baltimorecity.gov/publicworks/news/dpw-expands-susquehanna-water-deliveries-to-western-service-area",
-   "posted": "2026-12-04"
-  }
- ],
+ "water": [],
  "water_source": "https://www.baltimorecity.gov/publicworks/news-and-media",
  "snow": {
   "active": false,
   "latest": null
  },
  "snow_source": "https://www.baltimorecity.gov/transportation/news-media",
- "changed": "2026-12-14T23:22+00:00"
+ "changed": "2026-12-15T06:39+00:00"
 }
