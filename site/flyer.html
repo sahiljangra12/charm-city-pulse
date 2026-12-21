@@ -31,6 +31,15 @@
   @media (max-width:640px){.grid{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}.page{padding:22px}}
   @media print{@page{size:letter;margin:.4in}body{background:#fff}.bar{display:none}.page{width:auto;margin:0;box-shadow:none;border-radius:0;padding:0}}
 </style>
+
+<meta property="og:title" content="Charm City Pulse flyer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sahiljangra12.github.io/charm-city-pulse/flyer.html">
+<meta property="og:image" content="https://sahiljangra12.github.io/assets/social/projects/charm-city-pulse.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sahiljangra12.github.io/assets/social/projects/charm-city-pulse.jpg">
 </head>
 <body>
 <div class="bar"><button class="primary" onclick="print()">Print this flyer</button><a href="./">Back to the site</a></div>
@@ -62,7 +71,7 @@
   </div>
   <footer>Charm City Pulse is an independent project by Sahil, Johns Hopkins University, built from public data (U.S. Census Bureau, CDC, National Weather Service, Baltimore City and others).</footer>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="/charm-city-pulse/vendor/qrcode.min.js"></script>
 <script>
   const site = location.href.replace(/flyer\.html.*$/, "");
   document.getElementById("url").textContent = site.replace(/^https?:\/\//, "").replace(/\/$/, "");

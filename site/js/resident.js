@@ -45,7 +45,7 @@ const RES = (() => {
     if (!U.$("#hWhen")) return;
     const W = F("weather").value, AQ = F("air").value, AL = F("alerts").value || [];
     U.$("#hWhen").innerHTML = `<span class="livedot"></span> Baltimore, ${new Date().toLocaleString(LOC(), { weekday: "long", hour: "numeric", minute: "2-digit" })}`;
-    if (!W && !AQ) { if (F("weather").err) { U.$("#hAnswer").textContent = "Reconnecting to the weather service"; U.$("#hWhy").textContent = "This page tries again on its own."; } return; }
+    if (!W && !AQ) { if (F("weather").err) { U.$("#hAnswer").textContent = "Your city, today"; U.$("#hWhy").textContent = "Live weather is taking a moment to load. Your block, maps and help nearby work now; weather appears here on its own."; } return; }
     const c = W?.current, now = aqiNow(), ac = LIVE.aqiCat(now.aqi);
     const fw = c ? feelsWord(c.temperature_2m, c.relative_humidity_2m, c.wind_speed_10m) : { fc: null };
     const i0 = W ? curHour(W.hourly) : 0;
