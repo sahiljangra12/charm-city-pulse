@@ -75,7 +75,7 @@ const EASE = (() => {
     const host = location.hostname.replace(/-/g, "--").replace(/\./g, "-");
     return `https://${host}.translate.goog${location.pathname}?_x_tr_sl=en&_x_tr_tl=${tl}&_x_tr_hl=${tl}${location.hash}`;
   }
-  const langMenu = () => `<details class="langmenu"><summary>${I("search", 16)}<span>Other languages</span></summary><div>${LANGS.map(([c, n]) => `<a href="${translateUrl(c)}" lang="${c}" rel="noopener">${n}</a>`).join("")}<small>Machine translation by Google. Spanish (ES button) is translated by hand.</small></div></details>`;
+  const langMenu = () => `<details class="langmenu"><summary>${I("search", 16)}<span>Other languages</span></summary><div>${LANGS.map(([c, n]) => `<a href="${translateUrl(c)}" lang="${c}" rel="noopener">${n}</a>`).join("")}<small style="font-size:12px">Machine translation by Google. Spanish (ES button) is translated by hand.</small></div></details>`;
 
   // ---------------- Report a mistake ----------------
   function reportUrl() {
