@@ -28,7 +28,7 @@ html{-webkit-tap-highlight-color:transparent}
 
   /* tab bar: frosted, hairline, small sentence-case labels, safe area */
   .appbar{padding:6px 6px calc(4px + env(safe-area-inset-bottom))!important;background:rgba(14,14,16,.8)!important;-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid rgba(255,255,255,.16)!important}
-  .appbar a{font:500 .66rem/1.15 var(--ios-font)!important;text-transform:none!important;letter-spacing:0!important;color:rgba(235,235,245,.58)!important;gap:3px!important;padding:3px 0 2px!important}
+  .appbar a{font:500 .72rem/1.15 var(--ios-font)!important;text-transform:none!important;letter-spacing:0!important;color:rgba(235,235,245,.58)!important;gap:3px!important;padding:3px 0 2px!important}
   .appbar a .ic{width:25px!important;height:25px!important}
   .appbar a.on,.appbar a.on .ic{color:var(--accent)!important}
 
@@ -97,3 +97,8 @@ html body header a.brand > *{position:absolute!important;width:1px!important;hei
 html body header a.brand::before{content:"";display:block;position:static;flex:1 1 auto;width:100%;height:auto;max-height:none;min-width:0;aspect-ratio:715 / 150;border:0;border-radius:0;background:currentColor var(--sl-color) left center/var(--sl-size) 100% no-repeat;-webkit-mask:var(--sl-letters) center/100% 100% no-repeat;mask:var(--sl-letters) center/100% 100% no-repeat;box-shadow:none;animation:none;transform:none}
 @media(max-width:540px){html body header a.brand{max-width:46vw!important}}
 @media(max-width:359px){html body header a.brand{flex-basis:auto;width:36px;max-width:36px!important}html body header a.brand::before{aspect-ratio:1;background:transparent var(--sl-icon) center/contain no-repeat;-webkit-mask:var(--sl-cut) center/contain no-repeat;mask:var(--sl-cut) center/contain no-repeat;border:0;border-radius:0;box-sizing:border-box}}
+/* Polish: slashed zeros in code, hanging quote marks, highlights that stick out past the text, a focus ring on every control */
+code,kbd,samp,pre{font-variant-numeric:slashed-zero tabular-nums}
+blockquote,q,.quote{hanging-punctuation:first last}
+mark{padding:.06em .22em;margin-inline:-.22em;border-radius:.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:where(a,button,input,select,textarea,summary,[tabindex]):where(:focus-visible){outline:2px solid currentColor;outline-offset:3px}
