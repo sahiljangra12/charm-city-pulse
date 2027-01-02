@@ -1,0 +1,16 @@
+{
+ "source": "https://www.baltimorecity.gov/health/news-media",
+ "active": [],
+ "last": {
+  "blue": null,
+  "red": null
+ },
+ "water": [],
+ "water_source": "https://www.baltimorecity.gov/publicworks/news-and-media",
+ "snow": {
+  "active": false,
+  "latest": null
+ },
+ "snow_source": "https://www.baltimorecity.gov/transportation/news-media",
+ "changed": "2026-12-15T06:39+00:00"
+}
